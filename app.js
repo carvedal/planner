@@ -8,10 +8,23 @@ const TABS = {
   checks:   { tab: '체크',   cols: [['key','키']] },
   routines: { tab: '루틴',   cols: [['id','id'],['slot','시간대'],['name','이름'],['ord','순서']] },
   settings: { tab: '설정',   cols: [['key','키'],['value','값']] },
+  meals:    { tab: '식단',   cols: [['id','id'],['date','날짜'],['slot','끼니'],['name','메뉴'],['made','만듦'],['shot','촬영']] },
+  recipes:  { tab: '메뉴재료', cols: [['id','메뉴'],['ings','재료'],['last','마지막']] },
+  buys:     { tab: '구매',   cols: [['id','id'],['name','이름'],['date','날짜'],['from','출처'],['got','샀음']] },
+  sides:    { tab: '밑반찬', cols: [['id','id'],['name','이름'],['made','만든날'],['level','상태']] },
+  health:   { tab: '건강',   cols: [['id','날짜'],['s','아침수축'],['di','아침이완'],['f','공복혈당'],['p','식후혈당'],['es','저녁수축'],['edi','저녁이완']] },
+  memos:    { tab: '메모',   cols: [['id','id'],['text','내용'],['proj','프로젝트'],['date','날짜'],['done','완료'],['at','적은날']] },
+  econ:     { tab: '경제일정', cols: [['id','id'],['date','날짜'],['title','제목'],['kind','종류'],['alert','알림'],['dir','방향']] },
+  trades:   { tab: '매매일지', cols: [['id','id'],['date','날짜'],['side','구분'],['name','종목'],['why','이유'],['plan','계획'],['mood','기분'],['logged','기록']] },
+  holds:    { tab: '보유',   cols: [['id','id'],['name','종목'],['check','점검일'],['stop','손절'],['take','익절']] },
+  briefs:   { tab: '브리핑', cols: [['id','종류'],['title','이름'],['lines','내용']] },
+  uploads:  { tab: '업로드', cols: [['id','id'],['date','날짜'],['title','제목'],['steps','단계'],['views','조회수'],['memo','메모'],['cuts','컷'],['edit','편집메모']] },
+  ideas:    { tab: '아이디어', cols: [['id','id'],['title','제목'],['memo','메모'],['date','날짜']] },
+  exdays:   { tab: '운동',   cols: [['id','날짜'],['list','목록']] },
 };
-const NUM = new Set(['y','m','d','ord']);
-const BOOL = new Set(['lunar','adj','alert']);
-const VERSION = '0.1.1';
+const NUM = new Set(['y','m','d','ord','level','s','di','f','p','es','edi']);
+const BOOL = new Set(['lunar','adj','alert','made','shot','got','done','logged']);
+const VERSION = '0.2.0';
 const LS = { data: 'planner.data', conn: 'planner.conn', queue: 'planner.queue', ui: 'planner.ui' };
 const SLOTS = ['아침', '점심', '저녁', '취침 전'];
 const COLORS = [['#FFDD9C', '노랑'], ['#F6D3CF', '분홍'], ['#DDEBC8', '연두'], ['#E2DAF2', '보라'], ['#D6E4F5', '하늘'], ['', '색 없음']];
@@ -180,7 +193,7 @@ const NAV = [['calendar', '달력'], ['memo', '메모'], ['today', '오늘'], ['
 function render() {
   const dk = cfg('다크모드', '') === 'Y'; document.documentElement.classList.toggle('dark', dk); const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = dk ? '#121418' : '#C9D2E3';
   $('#nav').innerHTML = NAV.map(([k, l]) => `<button type="button" data-act="nav" data-v="${k}" class="${UI.view === k ? 'on' : ''}">${l}</button>`).join('');
-  const v = { today: vToday, calendar: vCalendar, settings: vSettings }[UI.view] || vSoon;
+  const v = { today: vToday, calendar: vCalendar, settings: vSettings, meals: vMeals, memo: vMemo, econ: vEcon, channel: vChannel }[UI.view] || vSoon;
   $('#view').innerHTML = v();
   store.set(LS.ui, { view: UI.view, todayView: UI.todayView, fold: UI.fold, theme: UI.theme });
 }
@@ -194,7 +207,7 @@ function vToday() {
   let html = `<div class="top"><span></span><span class="s14" style="font-weight:500">${d.getMonth() + 1}월 ${d.getDate()}일 ${DOW[d.getDay()]}요일</span><span></span></div>
   <h1>${esc(g1)},<br>${esc(g2)}</h1><div class="s13 muted2" style="padding:0 4px;margin-top:-6px">${esc(gko)}</div>
   <div class="chips"><span class="chip on" style="display:inline-flex;align-items:center">루틴 ${done} / ${total}</span>
-  <button type="button" class="chip" data-act="nav" data-v="calendar">일정 ${evs.length}개 ›</button>${holidayOn(s) ? `<span class="chip" style="display:inline-flex;align-items:center;color:var(--red)">${esc(holidayOn(s))}</span>` : ''}</div>`;
+  <button type="button" class="chip" data-act="nav" data-v="calendar">일정 ${evs.length}개 ›</button><button type="button" class="chip" data-act="calTheme" data-v="health">서방 기록 ›</button>${holidayOn(s) ? `<span class="chip" style="display:inline-flex;align-items:center;color:var(--red)">${esc(holidayOn(s))}</span>` : ''}</div>`;
   if (alerts.length) html += `<button type="button" class="banner" data-act="nav" data-v="calendar"><div class="grow"><div class="s12 muted2">오늘 알림</div><div style="font-weight:600;margin-top:2px">${alerts.map(e => esc((e.time ? e.time + ' ' : '') + e.title)).join(' · ')}</div></div><span class="arrow">${ICON.right}</span></button>`;
   html += `<div class="seg"><button type="button" data-act="todayView" data-v="list" class="${UI.todayView !== 'time' ? 'on' : ''}">To do list</button><button type="button" data-act="todayView" data-v="time" class="${UI.todayView === 'time' ? 'on' : ''}">시간표</button></div>`;
   if (UI.todayView === 'time') return html + vTimeline(s, evs) + tomorrowCard(tmr, tevs);
@@ -206,7 +219,7 @@ function vToday() {
   if (!slots.length) html += `<div class="s13 muted">설정에서 루틴을 추가해요</div>`;
   html += `</div><div class="card"><div class="between"><h2>오늘 일정</h2><span class="s11 muted">달력과 연동</span></div>`;
   html += evs.length ? evs.map(e => checkRow(`ev:${e.id}:${s}`, e.title, e.time || '종일')).join('') : `<div class="s13 muted">오늘은 일정이 없어요</div>`;
-  html += `</div>` + tomorrowCard(tmr, tevs);
+  html += todayExtra(s) + `</div>` + tomorrowCard(tmr, tevs);
   return html;
 }
 function tomorrowCard(tmr, tevs) {
@@ -247,20 +260,24 @@ function vCalendar() {
   if (!UI.sel) UI.sel = today();
   const [Y, M] = UI.calMonth.split('-').map(Number), first = new Date(Y, M - 1, 1).getDay(), dim = new Date(Y, M, 0).getDate();
   const n = Math.ceil((first + dim) / 7) * 7, t = today(), dark = cfg('다크모드', '') === 'Y';
-  const ready = UI.theme === 'all' || UI.theme === 'plan';
+  const ready = UI.theme === 'all' || UI.theme === 'plan', th = UI.theme;
   let html = `<div class="top"><button type="button" class="circle" data-act="month" data-v="-1" aria-label="지난달">${ICON.left}</button><span class="s14" style="font-weight:500">${Y}년</span><button type="button" class="circle" data-act="month" data-v="1" aria-label="다음달">${ICON.right}</button></div>
   <h1>${EN[M - 1]}</h1><div class="chips" style="flex-wrap:nowrap;overflow-x:auto">${CAL_TABS.map(([k, l]) => `<button type="button" class="chip ${UI.theme === k ? 'on' : ''}" style="flex-shrink:0;padding:0 10px" data-act="theme" data-v="${k}">${l}</button>`).join('')}</div>
   <div class="cal"><div class="wk">${DOW.map(x => `<span>${x}</span>`).join('')}</div><div class="grid">`;
   for (let i = 0; i < n; i++) {
     const dt = new Date(Y, M - 1, i - first + 1), s = ymd(dt), inM = dt.getMonth() === M - 1;
     const evs = eventsOn(s), col = (evs.find(e => e.color) || {}).color || '';
-    html += `<button type="button" class="cell ${inM ? '' : 'out'} ${s === t ? 'today' : ''} ${s === UI.sel ? 'sel' : ''}" style="${col && ready ? `background:${dark ? DARKC[col] || col : col}` : ''}" data-act="sel" data-v="${s}" aria-label="${dt.getMonth() + 1}월 ${dt.getDate()}일"><span class="n" style="${holidayOn(s) && s !== t ? 'color:var(--red);font-weight:600' : ''}">${dt.getDate()}</span>${holidayOn(s) ? `<span class="hol">${esc(holidayOn(s).split(' · ')[0])}</span>` : ''}`;
-    evs.slice(0, 3).forEach((e, k) => { html += `<span class="ev">${e.time ? `<span class="tm">${e.time}</span>` : ''}<span class="tt">${esc(e.title)}${k === 2 && evs.length > 3 ? ' +' + (evs.length - 3) : ''}</span></span>`; });
+    const tc = ready ? null : themeCell(th, s, inM);
+    const bg = ready ? (col ? (dark ? DARKC[col] || col : col) : '') : tc.bg;
+    html += `<button type="button" class="cell ${inM ? '' : 'out'} ${s === t ? 'today' : ''} ${s === UI.sel ? 'sel' : ''}" style="${bg ? `background:${bg}` : ''}" data-act="sel" data-v="${s}" aria-label="${dt.getMonth() + 1}월 ${dt.getDate()}일"><span class="n" style="${holidayOn(s) && s !== t ? 'color:var(--red);font-weight:600' : ''}">${dt.getDate()}</span>${holidayOn(s) ? `<span class="hol">${esc(holidayOn(s).split(' · ')[0])}</span>` : ''}`;
+    if (ready) {
+      evs.slice(0, 3).forEach((e, k) => { html += `<span class="ev">${e.time ? `<span class="tm">${e.time}</span>` : ''}<span class="tt">${esc(e.title)}${k === 2 && evs.length > 3 ? ' +' + (evs.length - 3) : ''}</span></span>`; });
+      if (th === 'all' && inM) html += allDots(s);
+    } else html += tc.html;
     html += `</button>`;
   }
-  html += `</div><div class="legend"><span><i style="background:var(--dark);border-radius:5px"></i>오늘</span><span><i style="background:var(--yellow)"></i>색은 일정마다 골라요</span><span style="color:var(--red)">빨간 날짜 = 공휴일</span></div></div>`;
-  if (!ready) html += `<div class="card"><h2>${CAL_TABS.find(x => x[0] === UI.theme)[1]} 탭은 다음 버전에서 연결돼요</h2><div class="s13 muted2">시안에서 정한 그대로 하나씩 붙여갈게요. 지금은 일정이 보여요.</div></div>`;
-  return html + dayPanel(UI.sel);
+  html += `</div><div class="legend">${ready ? `<span><i style="background:var(--dark);border-radius:5px"></i>오늘</span>${th === 'all' ? allLegend() : '<span><i style="background:var(--yellow)"></i>색은 일정마다 골라요</span>'}<span style="color:var(--red)">빨간 날짜 = 공휴일</span>` : themeLegend(th)}</div></div>`;
+  return html + (ready ? dayPanel(UI.sel) : themePanel(th, UI.sel));
 }
 function dayPanel(s) {
   const d = parse(s), evs = eventsOn(s);
@@ -288,7 +305,7 @@ function dayPanel(s) {
   html += `<div class="row" style="min-height:40px"><span class="label">색</span><div class="chips" style="align-items:center">${COLORS.map(([c, nm]) => c ? `<button type="button" class="swatch ${f.color === c ? 'on' : ''}" style="background:${c}" data-act="fColor" data-v="${c}" aria-label="${nm}"></button>` : `<button type="button" class="chip sm line ${f.color === '' ? 'on' : ''}" data-act="fColor" data-v="">없음</button>`).join('')}</div></div>
   <button type="button" class="check" data-act="fAlert" style="min-height:44px"><span class="switch ${f.alert ? 'on' : ''}"></span><span class="grow"><span style="display:block">알림 받기</span><span class="s12 muted">${conn() ? '폰 캘린더로 보내서 알림이 울려요' : '구글 시트를 연결하면 폰 캘린더로 알림이 가요'}</span></span></button>`;
   if (f.editId) html += `<button type="button" class="mini" style="align-self:flex-start" data-act="cancelEv">고치기 취소</button>`;
-  return html + `</div></div>`;
+  return html + memoSection(s) + `</div></div>`;
 }
 
 // ---------- settings ----------
@@ -306,7 +323,7 @@ function vSettings() {
   <div class="card"><h2>구글 시트 연동</h2><div class="s13 muted2" id="syncLabel">${syncText()}</div>
   <input class="input" id="connUrl" placeholder="웹 앱 주소 (https://script.google.com/...)" value="${c ? esc(c.url) : ''}"><input class="input" id="connKey" placeholder="연결 키" value="${c ? esc(c.key) : ''}">
   <div class="row"><button type="button" class="btn grow" data-act="connect">${c ? '다시 연결' : '연결하기'}</button>${c ? '<button type="button" class="btn" style="background:var(--chip);color:var(--ink)" data-act="pull">지금 불러오기</button>' : ''}</div></div>
-  <div class="card"><h2>데이터 가져오기</h2><div class="s12 muted">Claude가 준 가져오기 코드를 붙여넣으면 루틴·일정이 한 번에 들어가요</div><textarea class="input" id="importBox" rows="3" style="height:auto;padding:10px 12px" placeholder="가져오기 코드 붙여넣기"></textarea><button type="button" class="btn" data-act="importData">가져오기</button></div>
+  <div class="card"><h2>데이터 가져오기</h2><div class="s12 muted">Claude가 준 가져오기 코드를 붙여넣으면 루틴·일정이 한 번에 들어가요</div><textarea class="input" id="importBox" rows="3" style="height:auto;padding:10px 12px" placeholder="가져오기 코드 붙여넣기"></textarea><button type="button" class="btn" data-act="importData">가져오기</button></div>` + settingsExtra() + `
   <div class="s11 muted" style="text-align:center">스케줄러 v${VERSION}</div>`;
   return html;
 }
@@ -320,7 +337,7 @@ function syncAlerts() {
   if (!conn()) return;
   const sent = (() => { try { return JSON.parse(cfg('캘린더보냄', '[]')); } catch (e) { return []; } })();
   const want = [];
-  for (let i = 0; i < 60; i++) { const s = addDays(today(), i); S.events.filter(e => e.alert && occurs(e, s)).forEach(e => want.push({ k: `${e.id}@${s}`, e, s })); }
+  for (let i = 0; i < 60; i++) { const s = addDays(today(), i); S.events.filter(e => e.alert && occurs(e, s)).forEach(e => want.push({ k: `${e.id}@${s}`, e, s })); (S.econ || []).filter(e => e.alert && e.date === s).forEach(e => want.push({ k: `${e.id}@${s}`, e: { title: '[경제] ' + e.title, time: '' }, s })); }
   const add = want.filter(w => !sent.includes(w.k));
   if (!add.length) return;
   add.forEach(w => queue({ op: 'cal', id: w.k, title: w.e.title, date: w.s, time: w.e.time || '' }));
@@ -340,6 +357,7 @@ const ACT = {
   todayView: v => { UI.todayView = v; },
   fold: (v, el) => { UI.fold[v] = el.dataset.f === '1'; },
   check: (v, el) => toggle(el.dataset.k),
+  calTheme: v => { UI.view = 'calendar'; UI.theme = v; UI.sel = today(); UI.calMonth = today().slice(0, 7); },
   goDate: v => { UI.view = 'calendar'; UI.sel = v; UI.calMonth = v.slice(0, 7); window.scrollTo(0, 0); },
   month: v => { const [y, m] = UI.calMonth.split('-').map(Number); const d = new Date(y, m - 1 + Number(v), 1); UI.calMonth = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; UI.sel = today().slice(0, 7) === UI.calMonth ? today() : ymd(d); },
   theme: v => { UI.theme = v; },
@@ -409,7 +427,7 @@ function form() { if (!UI.form) UI.form = { title: readVal('#evTitle'), time: re
 const readVal = s => { const el = $(s); return el ? el.value : ''; };
 document.addEventListener('click', async e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
-  const fn = ACT[el.dataset.act]; if (!fn) return;
+  const fn = ACT[el.dataset.act] || ACT2[el.dataset.act]; if (!fn) return;
   const r = fn(el.dataset.v, el); if (r && r.then) return; render();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { const b = e.target.parentElement && e.target.parentElement.querySelector('.btn'); if (b) b.click(); } });
