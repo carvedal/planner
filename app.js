@@ -11,7 +11,7 @@ const TABS = {
 };
 const NUM = new Set(['y','m','d','ord']);
 const BOOL = new Set(['lunar','adj','alert']);
-const VERSION = '0.1';
+const VERSION = '0.1.1';
 const LS = { data: 'planner.data', conn: 'planner.conn', queue: 'planner.queue', ui: 'planner.ui' };
 const SLOTS = ['아침', '점심', '저녁', '취침 전'];
 const COLORS = [['#FFDD9C', '노랑'], ['#F6D3CF', '분홍'], ['#DDEBC8', '연두'], ['#E2DAF2', '보라'], ['#D6E4F5', '하늘'], ['', '색 없음']];
@@ -306,6 +306,7 @@ function vSettings() {
   <div class="card"><h2>구글 시트 연동</h2><div class="s13 muted2" id="syncLabel">${syncText()}</div>
   <input class="input" id="connUrl" placeholder="웹 앱 주소 (https://script.google.com/...)" value="${c ? esc(c.url) : ''}"><input class="input" id="connKey" placeholder="연결 키" value="${c ? esc(c.key) : ''}">
   <div class="row"><button type="button" class="btn grow" data-act="connect">${c ? '다시 연결' : '연결하기'}</button>${c ? '<button type="button" class="btn" style="background:var(--chip);color:var(--ink)" data-act="pull">지금 불러오기</button>' : ''}</div></div>
+  <div class="card"><h2>데이터 가져오기</h2><div class="s12 muted">Claude가 준 가져오기 코드를 붙여넣으면 루틴·일정이 한 번에 들어가요</div><textarea class="input" id="importBox" rows="3" style="height:auto;padding:10px 12px" placeholder="가져오기 코드 붙여넣기"></textarea><button type="button" class="btn" data-act="importData">가져오기</button></div>
   <div class="s11 muted" style="text-align:center">스케줄러 v${VERSION}</div>`;
   return html;
 }
@@ -393,6 +394,14 @@ const ACT = {
     store.set(LS.conn, { url, key }); toast('연결하는 중…');
     if (await pull()) { toast('연결했어요'); syncAlerts(); }
     render();
+  },
+  importData: () => {
+    let d; try { d = JSON.parse(decodeURIComponent(escape(atob(readVal('#importBox').trim())))); } catch (e) { toast('코드를 읽지 못했어요. 전부 복사했는지 확인해 주세요'); return; }
+    if (d.routines) { S.routines = d.routines; saveTable('routines'); }
+    (d.events || []).forEach(e => { const i = S.events.findIndex(x => x.id === e.id); if (i >= 0) S.events[i] = e; else S.events.push(e); });
+    saveTable('events');
+    (d.settings || []).forEach(x => setCfg(x.key, x.value));
+    syncAlerts(); toast('가져왔어요');
   },
   pull: async () => { if (await pull()) toast('불러왔어요'); render(); },
 };
