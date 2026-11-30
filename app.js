@@ -24,7 +24,7 @@ const TABS = {
 };
 const NUM = new Set(['y','m','d','ord','level','s','di','f','p','es','edi']);
 const BOOL = new Set(['lunar','adj','alert','made','shot','got','done','logged']);
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const LS = { data: 'planner.data', conn: 'planner.conn', queue: 'planner.queue', ui: 'planner.ui' };
 const SLOTS = ['아침', '점심', '저녁', '취침 전'];
 const COLORS = [['#FFDD9C', '노랑'], ['#F6D3CF', '분홍'], ['#DDEBC8', '연두'], ['#E2DAF2', '보라'], ['#D6E4F5', '하늘'], ['', '색 없음']];
@@ -207,7 +207,7 @@ function vToday() {
   let html = `<div class="top"><span></span><span class="s14" style="font-weight:500">${d.getMonth() + 1}월 ${d.getDate()}일 ${DOW[d.getDay()]}요일</span><span></span></div>
   <h1>${esc(g1)},<br>${esc(g2)}</h1><div class="s13 muted2" style="padding:0 4px;margin-top:-6px">${esc(gko)}</div>
   <div class="chips"><span class="chip on" style="display:inline-flex;align-items:center">루틴 ${done} / ${total}</span>
-  <button type="button" class="chip" data-act="nav" data-v="calendar">일정 ${evs.length}개 ›</button><button type="button" class="chip" data-act="calTheme" data-v="health">서방 기록 ›</button>${holidayOn(s) ? `<span class="chip" style="display:inline-flex;align-items:center;color:var(--red)">${esc(holidayOn(s))}</span>` : ''}</div>`;
+  <button type="button" class="chip" data-act="nav" data-v="calendar">일정 ${evs.length}개 ›</button><button type="button" class="chip" data-act="calTheme" data-v="health">서방 기록 ›</button>${dinnerChip(s)}${holidayOn(s) ? `<span class="chip" style="display:inline-flex;align-items:center;color:var(--red)">${esc(holidayOn(s))}</span>` : ''}</div>`;
   if (alerts.length) html += `<button type="button" class="banner" data-act="nav" data-v="calendar"><div class="grow"><div class="s12 muted2">오늘 알림</div><div style="font-weight:600;margin-top:2px">${alerts.map(e => esc((e.time ? e.time + ' ' : '') + e.title)).join(' · ')}</div></div><span class="arrow">${ICON.right}</span></button>`;
   html += `<div class="seg"><button type="button" data-act="todayView" data-v="list" class="${UI.todayView !== 'time' ? 'on' : ''}">To do list</button><button type="button" data-act="todayView" data-v="time" class="${UI.todayView === 'time' ? 'on' : ''}">시간표</button></div>`;
   if (UI.todayView === 'time') return html + vTimeline(s, evs) + tomorrowCard(tmr, tevs);
@@ -261,7 +261,7 @@ function vCalendar() {
   const [Y, M] = UI.calMonth.split('-').map(Number), first = new Date(Y, M - 1, 1).getDay(), dim = new Date(Y, M, 0).getDate();
   const n = Math.ceil((first + dim) / 7) * 7, t = today(), dark = cfg('다크모드', '') === 'Y';
   const ready = UI.theme === 'all' || UI.theme === 'plan', th = UI.theme;
-  let html = `<div class="top"><button type="button" class="circle" data-act="month" data-v="-1" aria-label="지난달">${ICON.left}</button><span class="s14" style="font-weight:500">${Y}년</span><button type="button" class="circle" data-act="month" data-v="1" aria-label="다음달">${ICON.right}</button></div>
+  let html = `<div class="top"><button type="button" class="circle" data-act="month" data-v="-1" aria-label="지난달">${ICON.left}</button><span class="row" style="gap:8px"><span class="s14" style="font-weight:500">${Y}년</span>${UI.calMonth !== today().slice(0, 7) || UI.sel !== today() ? `<button type="button" class="chip sm y" data-act="calToday">오늘로</button>` : ''}</span><button type="button" class="circle" data-act="month" data-v="1" aria-label="다음달">${ICON.right}</button></div>
   <h1>${EN[M - 1]}</h1><div class="chips" style="flex-wrap:nowrap;overflow-x:auto">${CAL_TABS.map(([k, l]) => `<button type="button" class="chip ${UI.theme === k ? 'on' : ''}" style="flex-shrink:0;padding:0 10px" data-act="theme" data-v="${k}">${l}</button>`).join('')}</div>
   <div class="cal"><div class="wk">${DOW.map(x => `<span>${x}</span>`).join('')}</div><div class="grid">`;
   for (let i = 0; i < n; i++) {
@@ -273,7 +273,7 @@ function vCalendar() {
     if (ready) {
       evs.slice(0, 3).forEach((e, k) => { html += `<span class="ev">${e.time ? `<span class="tm">${e.time}</span>` : ''}<span class="tt">${esc(e.title)}${k === 2 && evs.length > 3 ? ' +' + (evs.length - 3) : ''}</span></span>`; });
       if (th === 'all' && inM) html += allDots(s);
-    } else html += tc.html;
+    } else html += bdayMark(s, inM) + tc.html;
     html += `</button>`;
   }
   html += `</div><div class="legend">${ready ? `<span><i style="background:var(--dark);border-radius:5px"></i>오늘</span>${th === 'all' ? allLegend() : '<span><i style="background:var(--yellow)"></i>색은 일정마다 골라요</span>'}<span style="color:var(--red)">빨간 날짜 = 공휴일</span>` : themeLegend(th)}</div></div>`;
@@ -357,6 +357,7 @@ const ACT = {
   todayView: v => { UI.todayView = v; },
   fold: (v, el) => { UI.fold[v] = el.dataset.f === '1'; },
   check: (v, el) => toggle(el.dataset.k),
+  calToday: () => { UI.calMonth = today().slice(0, 7); UI.sel = today(); },
   calTheme: v => { UI.view = 'calendar'; UI.theme = v; UI.sel = today(); UI.calMonth = today().slice(0, 7); },
   goDate: v => { UI.view = 'calendar'; UI.sel = v; UI.calMonth = v.slice(0, 7); window.scrollTo(0, 0); },
   month: v => { const [y, m] = UI.calMonth.split('-').map(Number); const d = new Date(y, m - 1 + Number(v), 1); UI.calMonth = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; UI.sel = today().slice(0, 7) === UI.calMonth ? today() : ymd(d); },

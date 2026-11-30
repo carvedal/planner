@@ -307,7 +307,7 @@ function chPanel(s) {
   const u = S.uploads.find(x => x.date === s);
   if (!u) return `<div class="sec"><div class="s13 muted">이날 업로드 계획이 없어요</div>${B('upAddDay', '이날 업로드 추가', { v: s, cls: 'chip sm y' })}</div>`;
   const buys = S.buys.filter(b => b.date === s);
-  return `<div class="sec"><div class="s12 muted">궁상 제작</div>${STEPS.map((l, j) => `<button type="button" class="check mk ${stepOn(u, j) ? 'on' : ''}" data-act="upStep" data-id="${u.id}" data-v="${j}"><span class="box">${stepOn(u, j) ? '✓' : ''}</span><span class="t grow">${l}</span></button>`).join('')}</div><div class="sec"><div class="s12 muted">재료 준비 · ${esc(mealsOn(s, '저녁').map(m => m.name).join(' · ') || '저녁 메뉴 없음')} (다 사면 자동 체크)</div>${buyRows(buys) || '<div class="s13 muted">식단에 메뉴를 넣으면 재료가 여기 모여요</div>'}</div>`;
+  return `<div class="sec"><div class="between"><span class="s12 muted">궁상 제작</span>${B('upDel', '이날 업로드 빼기', { id: u.id })}</div>${STEPS.map((l, j) => `<button type="button" class="check mk ${stepOn(u, j) ? 'on' : ''}" data-act="upStep" data-id="${u.id}" data-v="${j}"><span class="box">${stepOn(u, j) ? '✓' : ''}</span><span class="t grow">${l}</span></button>`).join('')}</div><div class="sec"><div class="s12 muted">재료 준비 · ${esc(mealsOn(s, '저녁').map(m => m.name).join(' · ') || '저녁 메뉴 없음')} (다 사면 자동 체크)</div>${buyRows(buys) || '<div class="s13 muted">식단에 메뉴를 넣으면 재료가 여기 모여요</div>'}</div>`;
 }
 
 // ================= 달력 테마 연결 =================
@@ -330,12 +330,23 @@ function allDots(s) {
 }
 function allLegend() { return `<span><i style="background:var(--red);border-radius:5px"></i>경제</span><span><i style="background:#F5B83D;border-radius:5px"></i>채널</span><span><i style="background:var(--sub);border-radius:5px"></i>메모</span>`; }
 
+// ---------- 생일: 일정 탭이 아닌 달력에도 🎂 로 간단히 ----------
+function bdayMark(s, inM) {
+  if (!inM) return '';
+  const b = eventsOn(s).filter(e => /생일/.test(e.title));
+  return b.map(e => `<span class="hol" style="color:var(--ink);font-weight:600">🎂${esc(e.title.replace(/\s*생일\s*/, '') || '')}</span>`).join('');
+}
+function dinnerChip(s) {
+  const din = mealsOn(s, '저녁');
+  return `<button type="button" class="chip ${din.length ? 'y' : ''}" data-act="calTheme" data-v="meal">${din.length ? '저녁 · ' + esc(din.map(m => m.name).join(' · ')) : '저녁 메뉴 정하기'} ›</button>`;
+}
+
 // ---------- 오늘 화면 · 설정에 붙는 것 ----------
 function todayExtra(s) {
   let x = memoSection(s);
   const din = mealsOn(s, '저녁'), sal = mealsOn(s, '아점')[0], u = S.uploads.find(v => v.date === s), ec = S.econ.filter(e => e.date === s), tr = tradesOn(s).filter(t => !t.logged);
   const bits = [];
-  if (sal) bits.push(`샐러드 ${esc(sal.name)}`); if (din.length) bits.push(`저녁 ${esc(din.map(m => m.name).join(' · '))}`);
+  if (sal) bits.push(`샐러드 ${esc(sal.name)}`);
   if (u) bits.push(`업로드 ${stepCount(u)}/4`); ec.forEach(e => bits.push(esc(e.title))); if (tr.length) bits.push(`<b>매매일지 기록 전 ${tr.length}건</b>`);
   if (bits.length) x = `<div class="sec"><div class="s12 muted">식단·채널·경제</div><div class="s14" style="line-height:1.6">${bits.join(' · ')}</div></div>` + x;
   return x;
