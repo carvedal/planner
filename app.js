@@ -16,6 +16,7 @@ const TABS = {
   memos:    { tab: '메모',   cols: [['id','id'],['text','내용'],['proj','프로젝트'],['date','날짜'],['done','완료'],['at','적은날']] },
   econ:     { tab: '경제일정', cols: [['id','id'],['date','날짜'],['title','제목'],['kind','종류'],['alert','알림'],['dir','방향']] },
   trades:   { tab: '매매일지', cols: [['id','id'],['date','날짜'],['side','구분'],['name','종목'],['why','이유'],['plan','계획'],['mood','기분'],['logged','기록']] },
+  watch:    { tab: '관심종목', cols: [['id','id'],['name','종목'],['state','상태'],['why','이유'],['entry','매수타점'],['target','목표가'],['stop','손절가'],['event','볼것'],['check','확인일'],['memo','메모'],['at','추가일']] },
   holds:    { tab: '보유',   cols: [['id','id'],['name','종목'],['check','점검일'],['stop','손절'],['take','익절']] },
   briefs:   { tab: '브리핑', cols: [['id','종류'],['title','이름'],['lines','내용']] },
   uploads:  { tab: '업로드', cols: [['id','id'],['date','날짜'],['title','제목'],['steps','단계'],['views','조회수'],['memo','메모'],['cuts','컷'],['edit','편집메모']] },
@@ -24,7 +25,7 @@ const TABS = {
 };
 const NUM = new Set(['y','m','d','ord','level','s','di','f','p','es','edi']);
 const BOOL = new Set(['lunar','adj','alert','made','shot','got','done','logged']);
-const VERSION = '0.2.1';
+const VERSION = '0.2.2';
 const LS = { data: 'planner.data', conn: 'planner.conn', queue: 'planner.queue', ui: 'planner.ui' };
 const SLOTS = ['아침', '점심', '저녁', '취침 전'];
 const COLORS = [['#FFDD9C', '노랑'], ['#F6D3CF', '분홍'], ['#DDEBC8', '연두'], ['#E2DAF2', '보라'], ['#D6E4F5', '하늘'], ['', '색 없음']];
@@ -207,14 +208,14 @@ function vToday() {
   let html = `<div class="top"><span></span><span class="s14" style="font-weight:500">${d.getMonth() + 1}월 ${d.getDate()}일 ${DOW[d.getDay()]}요일</span><span></span></div>
   <h1>${esc(g1)},<br>${esc(g2)}</h1><div class="s13 muted2" style="padding:0 4px;margin-top:-6px">${esc(gko)}</div>
   <div class="chips"><span class="chip on" style="display:inline-flex;align-items:center">루틴 ${done} / ${total}</span>
-  <button type="button" class="chip" data-act="nav" data-v="calendar">일정 ${evs.length}개 ›</button><button type="button" class="chip" data-act="calTheme" data-v="health">서방 기록 ›</button>${dinnerChip(s)}${holidayOn(s) ? `<span class="chip" style="display:inline-flex;align-items:center;color:var(--red)">${esc(holidayOn(s))}</span>` : ''}</div>`;
-  if (alerts.length) html += `<button type="button" class="banner" data-act="nav" data-v="calendar"><div class="grow"><div class="s12 muted2">오늘 알림</div><div style="font-weight:600;margin-top:2px">${alerts.map(e => esc((e.time ? e.time + ' ' : '') + e.title)).join(' · ')}</div></div><span class="arrow">${ICON.right}</span></button>`;
+  <button type="button" class="chip" data-act="calTheme" data-v="plan">일정 ${evs.length}개 ›</button><button type="button" class="chip" data-act="calTheme" data-v="health">서방 기록 ›</button>${dinnerChip(s)}${holidayOn(s) ? `<span class="chip" style="display:inline-flex;align-items:center;color:var(--red)">${esc(holidayOn(s))}</span>` : ''}</div>`;
+  if (alerts.length) html += `<button type="button" class="banner" data-act="calTheme" data-v="plan"><div class="grow"><div class="s12 muted2">오늘 알림</div><div style="font-weight:600;margin-top:2px">${alerts.map(e => esc((e.time ? e.time + ' ' : '') + e.title)).join(' · ')}</div></div><span class="arrow">${ICON.right}</span></button>`;
   html += `<div class="seg"><button type="button" data-act="todayView" data-v="list" class="${UI.todayView !== 'time' ? 'on' : ''}">To do list</button><button type="button" data-act="todayView" data-v="time" class="${UI.todayView === 'time' ? 'on' : ''}">시간표</button></div>`;
   if (UI.todayView === 'time') return html + vTimeline(s, evs) + tomorrowCard(tmr, tevs);
   html += `<div class="card"><div class="row"><span class="circle" style="width:36px;height:36px;background:var(--navon)">${ICON.check}</span><div><h2>매일 루틴</h2><div class="s12 muted">눌러서 체크</div></div></div>`;
   slots.forEach(g => {
     const n = g.items.filter(r => set.has(`r:${s}:${r.id}`)).length;
-    html += `<div class="rgroup"><div class="between s12"><span class="b">${g.slot}</span><span class="muted">${n} / ${g.items.length}</span></div><div class="chips">${g.items.map(r => { const on = set.has(`r:${s}:${r.id}`); return `<button type="button" class="rchip ${on ? 'on' : ''}" data-act="check" data-k="r:${s}:${r.id}">${on ? '✓ ' : ''}${esc(r.name)}</button>`; }).join('')}</div></div>`;
+    html += `<div class="rgroup"><div class="between s12"><span class="b">${g.slot}</span><span class="muted">${n} / ${g.items.length}</span></div><div class="chips">${g.items.map(r => { const on = set.has(`r:${s}:${r.id}`), hk = hKind(r); return `<button type="button" class="rchip ${on ? 'on' : ''}" ${hk ? `data-act="hrOpen" data-v="${r.id}"` : `data-act="check" data-k="r:${s}:${r.id}"`}>${on ? '✓ ' : ''}${esc(r.name)}${hk && hVal(s, hk) ? ` <b>${hVal(s, hk)}</b>` : ''}</button>`; }).join('')}</div>${hrForm(s, g.items)}</div>`;
   });
   if (!slots.length) html += `<div class="s13 muted">설정에서 루틴을 추가해요</div>`;
   html += `</div><div class="card"><div class="between"><h2>오늘 일정</h2><span class="s11 muted">달력과 연동</span></div>`;
@@ -261,7 +262,7 @@ function vCalendar() {
   const [Y, M] = UI.calMonth.split('-').map(Number), first = new Date(Y, M - 1, 1).getDay(), dim = new Date(Y, M, 0).getDate();
   const n = Math.ceil((first + dim) / 7) * 7, t = today(), dark = cfg('다크모드', '') === 'Y';
   const ready = UI.theme === 'all' || UI.theme === 'plan', th = UI.theme;
-  let html = `<div class="top"><button type="button" class="circle" data-act="month" data-v="-1" aria-label="지난달">${ICON.left}</button><span class="row" style="gap:8px"><span class="s14" style="font-weight:500">${Y}년</span>${UI.calMonth !== today().slice(0, 7) || UI.sel !== today() ? `<button type="button" class="chip sm y" data-act="calToday">오늘로</button>` : ''}</span><button type="button" class="circle" data-act="month" data-v="1" aria-label="다음달">${ICON.right}</button></div>
+  let html = `<div class="top"><button type="button" class="circle" data-act="month" data-v="-1" aria-label="지난달">${ICON.left}</button><span class="row" style="gap:8px"><span class="s14" style="font-weight:500">${Y}년</span>${UI.calMonth !== today().slice(0, 7) || UI.sel !== today() ? `<button type="button" class="chip sm y" data-act="calToday">오늘</button>` : ''}</span><button type="button" class="circle" data-act="month" data-v="1" aria-label="다음달">${ICON.right}</button></div>
   <h1>${EN[M - 1]}</h1><div class="chips" style="flex-wrap:nowrap;overflow-x:auto">${CAL_TABS.map(([k, l]) => `<button type="button" class="chip ${UI.theme === k ? 'on' : ''}" style="flex-shrink:0;padding:0 10px" data-act="theme" data-v="${k}">${l}</button>`).join('')}</div>
   <div class="cal"><div class="wk">${DOW.map(x => `<span>${x}</span>`).join('')}</div><div class="grid">`;
   for (let i = 0; i < n; i++) {
@@ -359,7 +360,7 @@ const ACT = {
   check: (v, el) => toggle(el.dataset.k),
   calToday: () => { UI.calMonth = today().slice(0, 7); UI.sel = today(); },
   calTheme: v => { UI.view = 'calendar'; UI.theme = v; UI.sel = today(); UI.calMonth = today().slice(0, 7); },
-  goDate: v => { UI.view = 'calendar'; UI.sel = v; UI.calMonth = v.slice(0, 7); window.scrollTo(0, 0); },
+  goDate: v => { UI.view = 'calendar'; UI.theme = 'plan'; UI.sel = v; UI.calMonth = v.slice(0, 7); window.scrollTo(0, 0); },
   month: v => { const [y, m] = UI.calMonth.split('-').map(Number); const d = new Date(y, m - 1 + Number(v), 1); UI.calMonth = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; UI.sel = today().slice(0, 7) === UI.calMonth ? today() : ymd(d); },
   theme: v => { UI.theme = v; },
   sel: v => { UI.sel = v; UI.ckEdit = null; UI.delAsk = null; if (UI.form && !UI.form.editId) UI.form = Object.assign(UI.form, { title: readVal('#evTitle'), time: readVal('#evTime') }); },
@@ -429,8 +430,12 @@ const readVal = s => { const el = $(s); return el ? el.value : ''; };
 document.addEventListener('click', async e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const fn = ACT[el.dataset.act] || ACT2[el.dataset.act]; if (!fn) return;
+  const keep = KEEP.has(el.dataset.act) ? [...document.querySelectorAll('input[id],textarea[id]')].map(i => [i.id, i.value]) : null;
   const r = fn(el.dataset.v, el); if (r && r.then) return; render();
+  if (keep) keep.forEach(([id, v]) => { const i = document.getElementById(id); if (i && i.type !== 'date' || i && v) i.value = v; });
 });
+// chip-only taps that should keep what was already typed in the open form
+const KEEP = new Set(['wState', 'trMood', 'trSide', 'mSlot', 'chShot', 'ecKind', 'ecAlert', 'fRep', 'fLunar', 'fColor', 'fAlert']);
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { const b = e.target.parentElement && e.target.parentElement.querySelector('.btn'); if (b) b.click(); } });
 
 // ---------- start ----------
