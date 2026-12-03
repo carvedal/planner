@@ -25,7 +25,7 @@ const TABS = {
 };
 const NUM = new Set(['y','m','d','ord','level','s','di','f','p','es','edi']);
 const BOOL = new Set(['lunar','adj','alert','made','shot','got','done','logged']);
-const VERSION = '0.2.4';
+const VERSION = '0.2.5';
 const LS = { data: 'planner.data', conn: 'planner.conn', queue: 'planner.queue', ui: 'planner.ui' };
 const SLOTS = ['아침', '점심', '저녁', '취침 전'];
 const COLORS = [['#FFDD9C', '노랑'], ['#F6D3CF', '분홍'], ['#DDEBC8', '연두'], ['#E2DAF2', '보라'], ['#D6E4F5', '하늘'], ['', '색 없음']];
@@ -268,12 +268,12 @@ function vCalendar() {
   <div class="cal"><div class="wk">${DOW.map(x => `<span>${x}</span>`).join('')}</div><div class="grid">`;
   for (let i = 0; i < n; i++) {
     const dt = new Date(Y, M - 1, i - first + 1), s = ymd(dt), inM = dt.getMonth() === M - 1;
-    const evs = eventsOn(s), col = (evs.find(e => e.color) || {}).color || '';
+    const evs = eventsOn(s), col = evs.map(e => e.color || (isBday(e) ? '#F6D3CF' : '')).find(Boolean) || '';
     const tc = ready ? null : themeCell(th, s, inM);
     const bg = ready ? (col ? (dark ? DARKC[col] || col : col) : '') : tc.bg;
     html += `<button type="button" class="cell ${inM ? '' : 'out'} ${s === t ? 'today' : ''} ${s === UI.sel ? 'sel' : ''}" style="${bg ? `background:${bg}` : ''}" data-act="sel" data-v="${s}" aria-label="${dt.getMonth() + 1}월 ${dt.getDate()}일"><span class="n" style="${holidayOn(s) && s !== t ? 'color:var(--red);font-weight:600' : ''}">${dt.getDate()}</span>${holidayOn(s) ? `<span class="hol">${esc(holidayOn(s).split(' · ')[0])}</span>` : ''}`;
     if (ready) {
-      evs.slice(0, 3).forEach((e, k) => { html += `<span class="ev">${e.time ? `<span class="tm">${e.time}</span>` : ''}<span class="tt">${esc(e.title)}${k === 2 && evs.length > 3 ? ' +' + (evs.length - 3) : ''}</span></span>`; });
+      evs.slice(0, 3).forEach((e, k) => { if (isBday(e)) { html += `<span class="ev" style="align-items:center"><img src="icons/bday-cat.png" alt="" style="width:22px;height:22px"><span class="tt">${esc(e.title)}</span></span>`; return; } html += `<span class="ev">${e.time ? `<span class="tm">${e.time}</span>` : ''}<span class="tt">${esc(e.title)}${k === 2 && evs.length > 3 ? ' +' + (evs.length - 3) : ''}</span></span>`; });
       if (th === 'all' && inM) html += allDots(s);
     } else html += bdayMark(s, inM) + tc.html;
     html += `</button>`;

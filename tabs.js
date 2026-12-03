@@ -434,10 +434,11 @@ function allDots(s) {
 function allLegend() { return `<span><i style="background:var(--red);border-radius:5px"></i>경제</span><span><i style="background:#F5B83D;border-radius:5px"></i>채널</span><span><i style="background:var(--sub);border-radius:5px"></i>메모</span>`; }
 
 // ---------- 생일: 일정 탭이 아닌 달력에도 🎂 로 간단히 ----------
+const isBday = e => /생일/.test(e.title || '');
 function bdayMark(s, inM) {
   if (!inM) return '';
   const b = eventsOn(s).filter(e => /생일/.test(e.title));
-  return b.map(e => `<span class="hol" style="color:var(--ink);font-weight:600">🎂${esc(e.title.replace(/\s*생일\s*/, '') || '')}</span>`).join('');
+  return b.length ? `<img src="icons/bday-cake.png" alt="${esc(b.map(e => e.title).join(', '))}" style="width:20px;height:20px;display:block;margin:1px auto 0">` : '';
 }
 function dinnerChip(s) {
   const din = mealsOn(s, '저녁');
