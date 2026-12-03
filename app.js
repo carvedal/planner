@@ -11,7 +11,7 @@ const TABS = {
   meals:    { tab: '식단',   cols: [['id','id'],['date','날짜'],['slot','끼니'],['name','메뉴'],['made','만듦'],['shot','촬영']] },
   recipes:  { tab: '메뉴재료', cols: [['id','메뉴'],['ings','재료'],['last','마지막']] },
   buys:     { tab: '구매',   cols: [['id','id'],['name','이름'],['date','날짜'],['from','출처'],['got','샀음']] },
-  sides:    { tab: '밑반찬', cols: [['id','id'],['name','이름'],['made','만든날'],['level','상태']] },
+  sides:    { tab: '밑반찬', cols: [['id','id'],['name','이름'],['madeOn','만든날'],['level','상태']] },
   health:   { tab: '건강',   cols: [['id','날짜'],['s','아침수축'],['di','아침이완'],['f','공복혈당'],['p','식후혈당'],['es','저녁수축'],['edi','저녁이완']] },
   memos:    { tab: '메모',   cols: [['id','id'],['text','내용'],['proj','프로젝트'],['date','날짜'],['done','완료'],['at','적은날']] },
   econ:     { tab: '경제일정', cols: [['id','id'],['date','날짜'],['title','제목'],['kind','종류'],['alert','알림'],['dir','방향']] },
@@ -25,7 +25,7 @@ const TABS = {
 };
 const NUM = new Set(['y','m','d','ord','level','s','di','f','p','es','edi']);
 const BOOL = new Set(['lunar','adj','alert','made','shot','got','done','logged']);
-const VERSION = '0.2.3';
+const VERSION = '0.2.4';
 const LS = { data: 'planner.data', conn: 'planner.conn', queue: 'planner.queue', ui: 'planner.ui' };
 const SLOTS = ['아침', '점심', '저녁', '취침 전'];
 const COLORS = [['#FFDD9C', '노랑'], ['#F6D3CF', '분홍'], ['#DDEBC8', '연두'], ['#E2DAF2', '보라'], ['#D6E4F5', '하늘'], ['', '색 없음']];
@@ -42,7 +42,7 @@ const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date
 const today = () => ymd(new Date());
 const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); };
 const uid = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const md = s => `${+s.slice(5, 7)}/${+s.slice(8)}`;
+const md = s => { s = String(s || ""); return `${+s.slice(5, 7)}/${+s.slice(8, 10)}`; };
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage full or blocked */ } },

@@ -106,7 +106,7 @@ function vMeals() {
   } else if (tab === 'side') {
     const LV = ['넉넉', '조금', '없음'];
     h += `<div class="card"><div class="between"><h2>집에 있는 밑반찬</h2><span class="s11 muted">상태를 눌러 바꾸기</span></div>`;
-    h += S.sides.length ? S.sides.map(x => `<div class="sec"><div class="row"><div class="grow"><div style="${x.level === 2 ? 'text-decoration:line-through;color:var(--sub)' : ''}">${esc(x.name)}</div><div class="s12 muted">${x.made ? md(x.made) + ' 만듦' : ''}</div></div><button type="button" class="chip sm ${x.level === 1 ? '' : x.level === 2 ? 'on' : 'line'}" style="${x.level === 1 ? 'background:var(--red);color:#fff' : ''}" data-act="sideLv" data-id="${x.id}">${LV[x.level] || '넉넉'}</button></div>${x.level === 2 ? `<div class="row"><span class="s12 muted grow">다시 만들까요?</span>${B('sideBuy', '재료 사기', { id: x.id, cls: 'chip sm y' })}${B('sideDel', '목록에서 빼기', { id: x.id })}</div>` : ''}</div>`).join('') : '<div class="s13 muted">아직 없어요</div>';
+    h += S.sides.length ? S.sides.map(x => `<div class="sec"><div class="row"><div class="grow"><div style="${x.level === 2 ? 'text-decoration:line-through;color:var(--sub)' : ''}">${esc(x.name)}</div><div class="s12 muted">${typeof x.madeOn === 'string' && x.madeOn ? md(x.madeOn) + ' 만듦' : ''}</div></div><button type="button" class="chip sm ${x.level === 1 ? '' : x.level === 2 ? 'on' : 'line'}" style="${x.level === 1 ? 'background:var(--red);color:#fff' : ''}" data-act="sideLv" data-id="${x.id}">${LV[x.level] || '넉넉'}</button></div>${x.level === 2 ? `<div class="row"><span class="s12 muted grow">다시 만들까요?</span>${B('sideBuy', '재료 사기', { id: x.id, cls: 'chip sm y' })}${B('sideDel', '목록에서 빼기', { id: x.id })}</div>` : ''}</div>`).join('') : '<div class="s13 muted">아직 없어요</div>';
     h += `<div class="row" style="margin-top:6px"><input class="input grow" id="sideName" placeholder="만든 밑반찬 (예: 멸치볶음)"><button type="button" class="btn" data-act="sideAdd">추가</button></div></div>`;
   } else {
     const todo = sortBuys(S.buys.filter(b => !b.got)), got = S.buys.filter(b => b.got), ed = !!UI.bEdit, ng = UI.bNewG || 'now', m = bMeta();
@@ -468,7 +468,7 @@ const ACT2 = {
   mAddOpen: v => { UI.mAdd = UI.mAdd === v ? null : v; }, mAddClose: () => { UI.mAdd = null; }, mSlot: v => { UI.mSlot = v; },
   mAdd: v => { const n = readVal('#mName'); if (!n.trim()) { toast('메뉴를 적어주세요'); return; } addMeal(v, UI.mSlot || '저녁', n, readVal('#mIngs')); UI.mAdd = null; toast('추가했어요 · 재료는 구매 리스트로'); },
   mMade: (v, el) => { const m = S.meals.find(x => x.id === el.dataset.id); if (!m) return; m.made = !m.made; put('meals', m);
-    if (m.made && m.slot === '밑반찬') { const x = S.sides.find(y => y.name === m.name) || { id: uid(), name: m.name }; Object.assign(x, { made: m.date, level: 0 }); put('sides', x); toast('밑반찬 목록에도 넣었어요'); } },
+    if (m.made && m.slot === '밑반찬') { const x = S.sides.find(y => y.name === m.name) || { id: uid(), name: m.name }; Object.assign(x, { madeOn: m.date, level: 0 }); put('sides', x); toast('밑반찬 목록에도 넣었어요'); } },
   mShot: (v, el) => { const m = S.meals.find(x => x.id === el.dataset.id); if (m) { m.shot = !m.shot; put('meals', m); } },
   mDel: (v, el) => { const m = S.meals.find(x => x.id === el.dataset.id); if (m) removeMeal(m); },
   mFav: v => { const t = today(), ex = mealsOn(t, '저녁').find(m => m.name === v); if (ex) removeMeal(ex); else addMeal(t, '저녁', v); },
@@ -476,8 +476,8 @@ const ACT2 = {
   mSalOpen: v => { UI.mSalad = UI.mSalad === v ? null : v; }, mSalPick: (v, el) => { setSalad(el.dataset.id, v); UI.mSalad = null; },
   salAdd: v => { const key = v === 'p' ? '단백질' : '채소', val = readVal(v === 'p' ? '#salP' : '#salV').trim(); if (!val) return; setJ(key, (v === 'p' ? proteins() : vegs()).concat([val])); },
   salDel: (v, el) => { const key = v === 'p' ? '단백질' : '채소', l = (v === 'p' ? proteins() : vegs()).slice(); l.splice(Number(el.dataset.j), 1); setJ(key, l); },
-  sideAdd: () => { const n = readVal('#sideName').trim(); if (n) put('sides', { id: uid(), name: n, made: today(), level: 0 }); },
-  sideLv: (v, el) => { const x = S.sides.find(y => y.id === el.dataset.id); if (x) { x.level = ((x.level || 0) + 1) % 3; if (x.level === 0) x.made = today(); put('sides', x); } },
+  sideAdd: () => { const n = readVal('#sideName').trim(); if (n) put('sides', { id: uid(), name: n, madeOn: today(), level: 0 }); },
+  sideLv: (v, el) => { const x = S.sides.find(y => y.id === el.dataset.id); if (x) { x.level = ((x.level || 0) + 1) % 3; if (x.level === 0) x.madeOn = today(); put('sides', x); } },
   sideBuy: (v, el) => { const x = S.sides.find(y => y.id === el.dataset.id); if (x) { addBuys('', [x.name + ' 재료'], x.name); UI.view = 'meals'; UI.mTab = 'buy'; toast('구매 리스트에 넣었어요 · 재료 이름은 고쳐도 돼요'); } },
   sideDel: (v, el) => del('sides', el.dataset.id),
   buyAdd: v => { const n = readVal('#buyName').trim(); if (!n) return; const id = uid(); put('buys', { id, name: n, date: v || '', from: '직접', got: false }); if (!v && (UI.bNewG || 'now') !== 'now') { const m = bMeta(); m[id] = { g: UI.bNewG, o: 999 }; setJ('구매정리', m); } },
