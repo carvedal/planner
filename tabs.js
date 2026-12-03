@@ -67,8 +67,20 @@ function saladRow(s) {
   if (UI.mSalad === s) h += `<div class="chips">${proteins().map(p => chip(sal && sal.name === p, 'mSalPick', p, p, { id: s })).join('')}${sal ? chip(false, 'mSalPick', '', '빼기', { id: s }) : ''}</div>`;
   return h;
 }
-function buyRows(list) {
-  return list.map(b => `<div class="row">${ckBtn(b.got, 'bGot', b.id, esc(b.name))}<span class="pill">${esc(b.from || '직접')}${b.date ? ' · ' + md(b.date) : ''}</span>${B('bDel', '빼기', { id: b.id })}</div>`).join('');
+const BG = [['now', '먼저 살 것', '먼저'], ['online', '인터넷 (쿠팡 등)', '인터넷'], ['later', '나중에 사도 됨', '나중']];
+const bMeta = () => jcfg('구매정리', {});
+const gOf = (b, m = bMeta()) => (m[b.id] && m[b.id].g) || 'now';
+function sortBuys(list) {
+  const m = bMeta(), gi = b => BG.findIndex(g => g[0] === gOf(b, m)), o = b => (m[b.id] && m[b.id].o != null ? m[b.id].o : 999);
+  return list.slice().sort((a, b) => gi(a) - gi(b) || o(a) - o(b) || (a.date || '9').localeCompare(b.date || '9'));
+}
+function buyEditRows(list) {
+  const m = bMeta();
+  return list.map((b, j) => `<div class="row" style="min-height:44px"><span class="grow">${esc(b.name)}</span>${B('bMove', '▲', { id: b.id, v: -1, aria: '위로', style: j === 0 ? 'opacity:.3' : '' })}${B('bMove', '▼', { id: b.id, v: 1, aria: '아래로', style: j === list.length - 1 ? 'opacity:.3' : '' })}</div><div class="chips" style="padding-bottom:6px">${BG.map(([k, , s]) => chip(gOf(b, m) === k, 'bGroup', k, s, { id: b.id })).join('')}</div>`).join('');
+}
+function buyRows(list, tag = true) {
+  const m = bMeta();
+  return list.map(b => `<div class="row">${ckBtn(b.got, 'bGot', b.id, esc(b.name))}${tag && gOf(b, m) !== 'now' ? `<span class="s11 b" style="white-space:nowrap">${BG.find(g => g[0] === gOf(b, m))[2]}</span>` : ''}<span class="pill">${esc(b.from || '직접')}${b.date ? ' · ' + md(b.date) : ''}</span>${B('bDel', '빼기', { id: b.id })}</div>`).join('');
 }
 function vMeals() {
   const tab = UI.mTab || 'week';
@@ -97,8 +109,12 @@ function vMeals() {
     h += S.sides.length ? S.sides.map(x => `<div class="sec"><div class="row"><div class="grow"><div style="${x.level === 2 ? 'text-decoration:line-through;color:var(--sub)' : ''}">${esc(x.name)}</div><div class="s12 muted">${x.made ? md(x.made) + ' 만듦' : ''}</div></div><button type="button" class="chip sm ${x.level === 1 ? '' : x.level === 2 ? 'on' : 'line'}" style="${x.level === 1 ? 'background:var(--red);color:#fff' : ''}" data-act="sideLv" data-id="${x.id}">${LV[x.level] || '넉넉'}</button></div>${x.level === 2 ? `<div class="row"><span class="s12 muted grow">다시 만들까요?</span>${B('sideBuy', '재료 사기', { id: x.id, cls: 'chip sm y' })}${B('sideDel', '목록에서 빼기', { id: x.id })}</div>` : ''}</div>`).join('') : '<div class="s13 muted">아직 없어요</div>';
     h += `<div class="row" style="margin-top:6px"><input class="input grow" id="sideName" placeholder="만든 밑반찬 (예: 멸치볶음)"><button type="button" class="btn" data-act="sideAdd">추가</button></div></div>`;
   } else {
-    const todo = S.buys.filter(b => !b.got).sort((a, b) => (a.date || '9').localeCompare(b.date || '9')), got = S.buys.filter(b => b.got);
-    h += `<div class="card"><div class="between"><h2>구매 리스트</h2><span class="s11 muted">달력과 같은 목록</span></div><div class="row"><input class="input grow" id="buyName" placeholder="직접 추가 (예: 우유)"><button type="button" class="btn" data-act="buyAdd" data-v="">추가</button></div>${buyRows(todo) || '<div class="s13 muted">살 게 없어요</div>'}</div>`;
+    const todo = sortBuys(S.buys.filter(b => !b.got)), got = S.buys.filter(b => b.got), ed = !!UI.bEdit, ng = UI.bNewG || 'now', m = bMeta();
+    h += `<div class="card"><div class="between"><h2>구매 리스트</h2>${B('bEditMode', ed ? '편집 끝' : '순서 편집', { cls: `chip sm ${ed ? 'on' : 'y'}` })}</div>${ed ? '<div class="s12 muted2">▲▼로 순서, 아래 칩으로 묶음을 바꿔요</div>' : `<div class="row"><input class="input grow" id="buyName" placeholder="직접 추가 (예: 우유)"><button type="button" class="btn" data-act="buyAdd" data-v="">추가</button></div><div class="chips">${BG.map(([k, , s]) => chip(ng === k, 'bNewG', k, s)).join('')}</div>`}</div>`;
+    BG.forEach(([k, label]) => {
+      const l = todo.filter(b => gOf(b, m) === k); if (!l.length && k !== 'now') return;
+      h += `<div class="card"><div class="between"><h2>${label}</h2><span class="s11 muted">${l.length}개</span></div>${ed ? buyEditRows(l) : buyRows(l, false) || '<div class="s13 muted">살 게 없어요</div>'}</div>`;
+    });
     if (got.length) h += `<div class="card"><div class="between"><h2>산 것 ${got.length}개</h2>${B('buyClear', '비우기')}</div>${buyRows(got)}</div>`;
   }
   return h;
@@ -115,7 +131,8 @@ function mealPanel(s) {
   let h = `<div class="sec">${saladRow(s)}</div><div class="sec"><div class="between"><span class="s12 muted">저녁 · 만들었으면 체크</span>${B('mAddOpen', '+ 메뉴', { v: s })}</div>${mealRows(s, '저녁') || '<div class="s13 muted">아직 메뉴가 없어요</div>'}${mealsOn(s, '밑반찬').length ? '<div class="s12 muted">밑반찬</div>' + mealRows(s, '밑반찬') : ''}${mealsOn(s, '간식').length ? '<div class="s12 muted">간식</div>' + mealRows(s, '간식') : ''}${UI.mAdd === s ? mealAddForm(s) : ''}</div>`;
   const favs = favMenus().filter(f => !mealsOn(s).some(m => m.name === f));
   if (s >= today() && favs.length) h += `<div class="sec"><div class="s12 muted">추천 메뉴 · 누르면 이날 저녁에 추가</div><div class="chips">${favs.map(f => `<button type="button" class="chip sm y" data-act="mFavOn" data-v="${esc(f)}" data-id="${s}">+ ${esc(f)}</button>`).join('')}</div></div>`;
-  const buys = S.buys.filter(b => b.date === s);
+  if (S.sides.length) h += `<div class="sec"><div class="between"><span class="s12 muted">집에 있는 밑반찬 · 눌러서 상태 바꾸기</span>${B('mGoSide', '목록 ›')}</div><div class="chips">${S.sides.map(x => `<button type="button" class="chip sm ${x.level === 1 ? '' : x.level === 2 ? 'on' : 'line'}" style="${x.level === 1 ? 'background:var(--red);color:#fff' : x.level === 2 ? 'text-decoration:line-through' : ''}" data-act="sideLv" data-id="${x.id}">${esc(x.name)} · ${['넉넉', '조금', '없음'][x.level] || '넉넉'}</button>`).join('')}</div></div>`;
+  const buys = sortBuys(S.buys.filter(b => b.date === s));
   h += `<div class="sec"><div class="s12 muted">구매 리스트 · 식단 탭과 같은 목록</div>${buyRows(buys)}<div class="row"><input class="input grow" id="buyName" placeholder="직접 추가 (예: 우유)"><button type="button" class="btn" data-act="buyAdd" data-v="${s}">추가</button></div></div>`;
   return h;
 }
@@ -288,13 +305,44 @@ function econPanel(s) {
 
 // ---------- 관심종목 ----------
 const WSTATE = ['지켜보기', '매수 대기'];
+// 매수 타점 가격 + 퍼센트 → 목표가·손절가 자동 계산 (증권사 '감시 주문'처럼)
+const numOf = t => { const m = String(t || '').replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : NaN; };
+const fmtP = n => !isFinite(n) ? '' : n >= 1000 ? Math.round(n).toLocaleString('ko-KR') : n.toFixed(2);
+const pctOf = t => { const m = String(t || '').match(/\(([+-]?\d+(\.\d+)?)%\)/); return m ? m[1].replace('+', '') : ''; };
+function pctBlock(w) {
+  const [ep, ...rest] = String(w.entry || '').split(' · '), cond = rest.join(' · ');
+  const tp = pctOf(w.target), sp = pctOf(w.stop);
+  const row = (kind, label, picks, pct, val) => `<div style="display:flex;flex-direction:column;gap:6px;padding:8px 0;border-top:1px solid var(--line2)">
+    <div class="row"><span class="s13 b" style="width:70px;flex-shrink:0">${label}</span><input class="input grow" inputmode="decimal" id="w${kind}" value="${esc(String(val || '').replace(/\s*\([^)]*%\)/, ''))}" placeholder="퍼센트를 고르면 자동"></div>
+    <div class="chips">${picks.map(p => `<button type="button" class="chip sm line ${String(p) === String(pct) ? 'on' : ''}" data-pct="${p}" data-k="${kind}">${p > 0 ? '+' : ''}${p}%</button>`).join('')}<span class="row" style="gap:4px"><input class="input" inputmode="decimal" id="w${kind}Pct" value="${pct}" placeholder="직접" style="width:64px;height:32px;text-align:center;padding:0 4px"><span class="s13">%</span></span></div></div>`;
+  return `<div class="row"><span class="s13 b" style="width:70px;flex-shrink:0">매수 타점</span><input class="input grow" inputmode="decimal" id="wEntry" value="${esc(ep)}" placeholder="가격 (예: 25.4)"></div>
+  <div class="row"><span class="s13 muted2" style="width:70px;flex-shrink:0">조건</span><input class="input grow" id="wCond" value="${esc(cond)}" placeholder="예: 20일선 터치하면 (선택)"></div>
+  ${row('Target', '목표가', [5, 10, 15, 20, 30], tp, w.target)}${row('Stop', '손절가', [-3, -5, -7, -10, -15], sp, w.stop)}
+  <div class="s11 muted">매수 타점 가격을 적고 %를 누르면 금액이 계산돼요</div>`;
+}
+function wCalc(kind) {
+  const e = numOf(readVal('#wEntry')), p = parseFloat(readVal(`#w${kind}Pct`)), out = document.getElementById('w' + kind);
+  if (out && isFinite(e) && isFinite(p)) out.value = fmtP(e * (1 + p / 100));
+}
+document.addEventListener('click', ev => {
+  const c = ev.target.closest('[data-pct]'); if (!c) return;
+  const k = c.dataset.k, i = document.getElementById(`w${k}Pct`); if (!i) return;
+  i.value = c.dataset.pct; c.parentElement.querySelectorAll('[data-pct]').forEach(x => x.classList.toggle('on', x === c)); wCalc(k);
+});
+document.addEventListener('input', ev => {
+  const id = ev.target.id;
+  if (id === 'wEntry') { wCalc('Target'); wCalc('Stop'); }
+  if (id === 'wTargetPct') wCalc('Target'); if (id === 'wStopPct') wCalc('Stop');
+});
+const withPct = (kind) => { const v = readVal('#w' + kind).trim(), p = readVal(`#w${kind}Pct`).trim(); if (!v) return ''; return p && isFinite(parseFloat(p)) ? `${v} (${parseFloat(p) > 0 ? '+' : ''}${parseFloat(p)}%)` : v; };
+
 function watchForm(w) {
   const f = (id, label, v, ph, type) => `<div class="row"><span class="s13 muted2" style="width:70px;flex-shrink:0">${label}</span><input class="input grow" ${type ? `type="${type}"` : ''} id="${id}" value="${esc(v || '')}" placeholder="${ph}"></div>`;
   const st = UI.wState || w.state || '지켜보기';
   return `<div style="background:var(--soft);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px">
   ${f('wName', '종목', w.name, '예: SOXL')}
   <div class="chips">${WSTATE.map(x => chip(st === x, 'wState', x, x)).join('')}</div>
-  ${f('wEntry', '매수 타점', w.entry, '예: 25달러 아래 / 20일선 터치')}${f('wTarget', '목표가', w.target, '예: 32달러 (+25%)')}${f('wStop', '손절가', w.stop, '예: 22달러 (-12%)')}
+  ${pctBlock(w)}
   ${f('wWhy', '관심 이유', w.why, '왜 보고 있나 · 한 줄')}${f('wEvent', '볼 것', w.event, '예: 12/10 CPI, 실적 발표')}${f('wCheck', '다시 볼 날', w.check, '', 'date')}
   ${f('wMemo', '메모', w.memo, '차트 모양, 뉴스 등')}
   <div class="row"><button type="button" class="btn grow" data-act="wSave" data-id="${w.id || ''}">저장</button>${B('wCancel', '닫기')}</div></div>`;
@@ -416,7 +464,7 @@ function settingsExtra() {
 // ---------- actions for these tabs ----------
 const ACT2 = {
   // 식단
-  mTab: v => { UI.mTab = v; }, mWeek: v => { UI.mWeek = addDays(UI.mWeek || mondayOf(today()), Number(v)); },
+  mTab: v => { UI.mTab = v; }, mGoSide: () => { UI.view = 'meals'; UI.mTab = 'side'; window.scrollTo(0, 0); }, mWeek: v => { UI.mWeek = addDays(UI.mWeek || mondayOf(today()), Number(v)); },
   mAddOpen: v => { UI.mAdd = UI.mAdd === v ? null : v; }, mAddClose: () => { UI.mAdd = null; }, mSlot: v => { UI.mSlot = v; },
   mAdd: v => { const n = readVal('#mName'); if (!n.trim()) { toast('메뉴를 적어주세요'); return; } addMeal(v, UI.mSlot || '저녁', n, readVal('#mIngs')); UI.mAdd = null; toast('추가했어요 · 재료는 구매 리스트로'); },
   mMade: (v, el) => { const m = S.meals.find(x => x.id === el.dataset.id); if (!m) return; m.made = !m.made; put('meals', m);
@@ -432,7 +480,15 @@ const ACT2 = {
   sideLv: (v, el) => { const x = S.sides.find(y => y.id === el.dataset.id); if (x) { x.level = ((x.level || 0) + 1) % 3; if (x.level === 0) x.made = today(); put('sides', x); } },
   sideBuy: (v, el) => { const x = S.sides.find(y => y.id === el.dataset.id); if (x) { addBuys('', [x.name + ' 재료'], x.name); UI.view = 'meals'; UI.mTab = 'buy'; toast('구매 리스트에 넣었어요 · 재료 이름은 고쳐도 돼요'); } },
   sideDel: (v, el) => del('sides', el.dataset.id),
-  buyAdd: v => { const n = readVal('#buyName').trim(); if (n) put('buys', { id: uid(), name: n, date: v || '', from: '직접', got: false }); },
+  buyAdd: v => { const n = readVal('#buyName').trim(); if (!n) return; const id = uid(); put('buys', { id, name: n, date: v || '', from: '직접', got: false }); if (!v && (UI.bNewG || 'now') !== 'now') { const m = bMeta(); m[id] = { g: UI.bNewG, o: 999 }; setJ('구매정리', m); } },
+  bEditMode: () => { UI.bEdit = !UI.bEdit; }, bNewG: v => { UI.bNewG = v; },
+  bGroup: (v, el) => { const m = bMeta(); m[el.dataset.id] = { g: v, o: 999 }; setJ('구매정리', m); },
+  bMove: (v, el) => {
+    const m = bMeta(), b = S.buys.find(x => x.id === el.dataset.id); if (!b) return;
+    const l = sortBuys(S.buys.filter(x => !x.got && gOf(x, m) === gOf(b, m))), i = l.indexOf(b), j = i + Number(v);
+    if (j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]];
+    l.forEach((x, k) => { m[x.id] = { g: gOf(x, m), o: k }; }); setJ('구매정리', m);
+  },
   bGot: (v, el) => { const b = S.buys.find(x => x.id === el.dataset.id); if (b) { b.got = !b.got; put('buys', b); } },
   bDel: (v, el) => del('buys', el.dataset.id),
   buyClear: () => S.buys.filter(b => b.got).forEach(b => del('buys', b.id)),
@@ -479,7 +535,7 @@ const ACT2 = {
   wSave: (v, el) => {
     const name = readVal('#wName').trim(); if (!name) { toast('종목을 적어주세요'); return; }
     const old = S.watch.find(x => x.id === el.dataset.id) || { id: uid(), at: today() };
-    put('watch', Object.assign(old, { name, state: UI.wState || old.state || '지켜보기', entry: readVal('#wEntry').trim(), target: readVal('#wTarget').trim(), stop: readVal('#wStop').trim(), why: readVal('#wWhy').trim(), event: readVal('#wEvent').trim(), check: readVal('#wCheck'), memo: readVal('#wMemo').trim() }));
+    put('watch', Object.assign(old, { name, state: UI.wState || old.state || '지켜보기', entry: [readVal('#wEntry').trim(), readVal('#wCond').trim()].filter(Boolean).join(' · '), target: withPct('Target'), stop: withPct('Stop'), why: readVal('#wWhy').trim(), event: readVal('#wEvent').trim(), check: readVal('#wCheck'), memo: readVal('#wMemo').trim() }));
     UI.wEdit = null; UI.wState = ''; UI.wOpen = old.id; toast('저장했어요');
   },
   wBuy: (v, el) => { const w = S.watch.find(x => x.id === el.dataset.id); if (!w) return; put('holds', { id: uid(), name: w.name, check: w.check, stop: w.stop, take: w.target }); w.state = '보유로 옮김'; put('watch', w); UI.wOpen = null; UI.ecTab = 'plan'; toast('보유 중으로 옮겼어요 · 매매일지도 적어요'); },

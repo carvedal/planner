@@ -25,7 +25,7 @@ const TABS = {
 };
 const NUM = new Set(['y','m','d','ord','level','s','di','f','p','es','edi']);
 const BOOL = new Set(['lunar','adj','alert','made','shot','got','done','logged']);
-const VERSION = '0.2.2';
+const VERSION = '0.2.3';
 const LS = { data: 'planner.data', conn: 'planner.conn', queue: 'planner.queue', ui: 'planner.ui' };
 const SLOTS = ['아침', '점심', '저녁', '취침 전'];
 const COLORS = [['#FFDD9C', '노랑'], ['#F6D3CF', '분홍'], ['#DDEBC8', '연두'], ['#E2DAF2', '보라'], ['#D6E4F5', '하늘'], ['', '색 없음']];
@@ -195,7 +195,8 @@ function render() {
   const dk = cfg('다크모드', '') === 'Y'; document.documentElement.classList.toggle('dark', dk); const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = dk ? '#121418' : '#C9D2E3';
   $('#nav').innerHTML = NAV.map(([k, l]) => `<button type="button" data-act="nav" data-v="${k}" class="${UI.view === k ? 'on' : ''}">${l}</button>`).join('');
   const v = { today: vToday, calendar: vCalendar, settings: vSettings, meals: vMeals, memo: vMemo, econ: vEcon, channel: vChannel }[UI.view] || vSoon;
-  $('#view').innerHTML = v();
+  let out; try { out = v(); } catch (err) { console.error(err); out = `<div class="card"><h2>화면을 그리다 문제가 생겼어요</h2><div class="s13 muted2">이 화면을 캡처해서 Claude에게 보여주세요.</div><div class="s12" style="word-break:break-all">${esc(UI.view + ' · ' + (UI.mTab || '') + ' · ' + (err && err.message))}</div></div>`; }
+  $('#view').innerHTML = out;
   store.set(LS.ui, { view: UI.view, todayView: UI.todayView, fold: UI.fold, theme: UI.theme });
 }
 
@@ -435,7 +436,7 @@ document.addEventListener('click', async e => {
   if (keep) keep.forEach(([id, v]) => { const i = document.getElementById(id); if (i && i.type !== 'date' || i && v) i.value = v; });
 });
 // chip-only taps that should keep what was already typed in the open form
-const KEEP = new Set(['wState', 'trMood', 'trSide', 'mSlot', 'chShot', 'ecKind', 'ecAlert', 'fRep', 'fLunar', 'fColor', 'fAlert']);
+const KEEP = new Set(['bNewG', 'wPct', 'wState', 'trMood', 'trSide', 'mSlot', 'chShot', 'ecKind', 'ecAlert', 'fRep', 'fLunar', 'fColor', 'fAlert']);
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { const b = e.target.parentElement && e.target.parentElement.querySelector('.btn'); if (b) b.click(); } });
 
 // ---------- start ----------
