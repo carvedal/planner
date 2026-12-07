@@ -265,6 +265,7 @@ function vEcon() {
   const tab = UI.ecTab || 'plan', t = today();
   let h = `<h1 style="margin-top:8px">Economy</h1>${tabsRow([['plan', '일정'], ['watch', '관심종목'], ['log', '매매일지'], ['rule', '브리핑 규칙']], tab, 'ecTab')}`;
   if (tab === 'plan') {
+    h += mapCard();
     const up = S.econ.filter(e => e.date >= t).sort((a, b) => a.date.localeCompare(b.date));
     if (up[0]) h += `<div class="banner" style="cursor:default"><div class="grow"><div class="s12 muted2">다음 일정</div><div style="font-weight:600;font-size:17px;margin-top:2px">${md(up[0].date)} ${esc(up[0].title)}</div></div><span style="font-size:22px;font-weight:600">${dday(up[0].date)}</span></div>`;
     h += `<div class="card"><h2>다가오는 일정</h2>${up.map(e => `<div class="sec"><div class="row"><span class="b" style="width:48px">${dday(e.date)}</span><div class="grow"><div class="b">${esc(e.title)}</div><div class="s12 muted">${dayLabel(e.date)}${e.alert ? ' · 알림 켬' : ''}</div></div><span class="pill">${kindName(e.kind)}</span>${B('ecDel', '빼기', { id: e.id })}</div></div>`).join('') || '<div class="s13 muted">아직 없어요</div>'}${econForm('')}</div>`;
@@ -288,7 +289,7 @@ function econForm(date) {
 }
 function econCell(s, inM) {
   if (!inM) return { bg: '', html: '' };
-  const ev = S.econ.filter(e => e.date === s), tr = tradesOn(s);
+  const ev = S.econ.filter(e => e.date === s).concat(mapOn(s).filter(m => !S.econ.some(e => e.date === s && (e.title === m.title || e.kind === m.kind)))), tr = tradesOn(s);
   let html = ev.slice(0, 2).map(e => `<span class="tt" style="font-size:10px;font-weight:500;line-height:1.25;word-break:keep-all">${esc(e.title)}</span>`).join('');
   html += S.watch.filter(w => w.check === s && w.state !== '보유로 옮김').concat(S.holds.filter(x => x.check === s)).slice(0, 2).map(w => `<span class="tt" style="font-size:9px;line-height:1.2;color:var(--sub)">👀${esc(w.name)}</span>`).join('');
   if (tr.length) html += tr.every(x => x.logged) ? `<span class="tt" style="font-size:10px">매매</span>${stampHtml('완', 16)}` : `<span class="tt" style="font-size:10px;font-weight:800">기록 전</span>`;
@@ -296,11 +297,47 @@ function econCell(s, inM) {
 }
 function econPanel(s) {
   const ev = S.econ.filter(e => e.date === s), tr = tradesOn(s);
-  let x = ev.map(e => `<div class="sec"><div class="row"><span class="pill">${kindName(e.kind)}</span><span class="grow b">${esc(e.title)}</span>${B('ecDel', '빼기', { id: e.id })}</div>${briefCard(e)}</div>`).join('');
+  let x = mapOn(s).map(mapEventCard).join('') + ev.map(e => `<div class="sec"><div class="row"><span class="pill">${kindName(e.kind)}</span><span class="grow b">${esc(e.title)}</span>${B('ecDel', '빼기', { id: e.id })}</div>${mapOn(s).some(m => m.kind === e.kind) ? '<div class="s12 muted">위 시장 지도 카드와 같은 일정이에요</div>' : briefCard(e)}</div>`).join('');
   if (tr.length) x += `<div class="sec"><div class="s12 muted">이날 매매 · 기록했는지</div>${tr.map(t => `<div class="row"><span class="pill">${esc(t.side)}</span><span class="grow">${esc(t.name)}</span>${t.logged ? stampHtml('완', 24) : B('goLog', '기록하러 가기', { id: t.id, cls: 'chip sm y' })}</div>`).join('')}</div>`;
   const wl = S.watch.filter(w => w.check === s && w.state !== '보유로 옮김'), hl2 = S.holds.filter(h => h.check === s);
   if (wl.length || hl2.length) x += `<div class="sec"><div class="s12 muted">이날 다시 볼 종목</div>${wl.map(w => `<div class="row"><span class="b grow">${esc(w.name)}</span><span class="s12 muted2">타점 ${esc(w.entry || '—')} · 목표 ${esc(w.target || '—')}</span>${B('wGo', '자세히', { id: w.id, cls: 'chip sm y' })}</div>`).join('')}${hl2.map(h => `<div class="row"><span class="b grow">${esc(h.name)}</span><span class="s12 muted2">보유 · 손절 ${esc(h.stop || '—')} · 익절 ${esc(h.take || '—')}</span></div>`).join('')}</div>`;
   return x + econForm(s);
+}
+
+// ---------- 다음 주 시장 지도 (매주 일요일 저녁 예약 작업이 data/market-map.json 을 새로 써요) ----------
+let MAP = null, mapAt = 0;
+async function loadMap() {
+  if (Date.now() - mapAt < 60e3) return; mapAt = Date.now();
+  try {
+    const r = await fetch('data/market-map.json', { cache: 'no-cache' }); if (!r.ok) return;
+    const j = await r.json(); if (!j || !Array.isArray(j.events)) return;
+    const changed = !MAP || MAP.generated_at !== j.generated_at; MAP = j; if (changed) render();
+  } catch (e) { /* 파일이 없거나 오프라인이면 조용히 넘어가요 */ }
+}
+const mapOn = s => (MAP && MAP.events || []).filter(e => e.date === s);
+const mapDirs = () => jcfg('지도방향', {});
+const relPills = e => (e.related || []).map(n => `<span class="pill" style="border-color:var(--red);color:var(--red)">보유 ${esc(n)}</span>`).join('');
+function mapEventCard(e) {
+  const dir = mapDirs()[e.id] || '';
+  return `<div class="sec"><div class="row" style="flex-wrap:wrap"><span class="pill">${esc(kindName(e.kind || 'etc'))}</span><span class="grow b">${esc(e.title)}</span>${relPills(e)}</div>
+  <div style="background:var(--soft);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:6px">
+  <div class="row"><span class="chip sm y" style="display:inline-flex;align-items:center">한국 시간 ${esc(e.time_kst || '종일')}</span><span class="s12 muted">떠올릴 것</span></div>
+  ${(e.lines || []).slice(0, 3).map(l => `<div class="s14" style="line-height:1.45">• ${hl(l)}</div>`).join('')}
+  <div class="row" style="padding-top:4px"><span class="label">방향</span><div class="chips">${['유지', '줄이기', '늘리기', '관망'].map(d => chip(dir === d, 'mapDir', d, d, { id: e.id })).join('')}</div></div></div></div>`;
+}
+function mapCard() {
+  if (!MAP || !MAP.events) return '';
+  const open = !!UI.mapOpen, t = today();
+  let h = `<div class="card"><div class="between"><h2>다음 주 시장 지도</h2><span class="s11 muted">${MAP.week_start ? md(MAP.week_start) + ' ~ ' + md(MAP.week_end || MAP.week_start) : ''}</span></div>`;
+  if (MAP.theme) h += `<div class="s14" style="line-height:1.5">${hl(MAP.theme)}</div>`;
+  h += MAP.events.map(e => `<button type="button" class="check" data-act="goDate" data-v="${esc(e.date)}" data-th="econ" style="align-items:flex-start"><span class="b" style="width:48px;flex-shrink:0">${e.date >= t ? dday(e.date) : '지남'}</span><span class="grow" style="display:flex;flex-direction:column;gap:2px"><span class="b">${esc(e.title)}</span><span class="s12 muted">${dayLabel(e.date)} · 한국 시간 ${esc(e.time_kst || '종일')}${mapDirs()[e.id] ? ' · ' + esc(mapDirs()[e.id]) : ''}</span></span>${relPills(e)}</button>`).join('');
+  if (open) {
+    const sec = (title, arr) => arr && arr.length ? `<div class="sec"><div class="s12 muted">${title}</div>${arr.map(x => `<div class="s14" style="line-height:1.5">• ${hl(typeof x === 'string' ? x : `${x.date ? md(x.date) + ' ' : ''}${x.title || ''}${x.note ? ' — ' + x.note : ''}`)}</div>`).join('')}</div>` : '';
+    h += sec('지나가도 되는 것', MAP.skip) + sec('분위기', MAP.mood) + sec('스윙 관점 체크', MAP.swing);
+    if (MAP.holdings && MAP.holdings.length) h += `<div class="s12 muted">스윙 노트 보유 중: ${esc(MAP.holdings.join(', '))}</div>`;
+    if (MAP.sources && MAP.sources.length) h += `<div class="sec"><div class="s12 muted">출처</div>${MAP.sources.map(x => `<a class="s12" style="color:var(--sub);word-break:break-all" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title || x.url)}</a>`).join('')}</div>`;
+  }
+  return h + `<div class="row">${B('mapMore', open ? '접기' : '지나가도 되는 것 · 분위기 · 체크 보기', { cls: 'chip sm line' })}<span class="grow"></span><span class="s11 muted">${MAP.generated_at ? String(MAP.generated_at).slice(5, 10).replace('-', '/') + ' 업데이트' : ''}</span></div></div>`;
 }
 
 // ---------- 관심종목 ----------
@@ -542,6 +579,8 @@ const ACT2 = {
   wBuy: (v, el) => { const w = S.watch.find(x => x.id === el.dataset.id); if (!w) return; put('holds', { id: uid(), name: w.name, check: w.check, stop: w.stop, take: w.target }); w.state = '보유로 옮김'; put('watch', w); UI.wOpen = null; UI.ecTab = 'plan'; toast('보유 중으로 옮겼어요 · 매매일지도 적어요'); },
   wDel: (v, el) => del('watch', el.dataset.id),
   wGo: (v, el) => { UI.view = 'econ'; UI.ecTab = 'watch'; UI.wOpen = el.dataset.id; UI.wEdit = null; window.scrollTo(0, 0); },
+  mapDir: (v, el) => { const d = mapDirs(); d[el.dataset.id] = d[el.dataset.id] === v ? '' : v; setJ('지도방향', d); },
+  mapMore: () => { UI.mapOpen = !UI.mapOpen; },
   holdAdd: () => { const n = readVal('#hdName').trim(); if (!n) return; put('holds', { id: uid(), name: n, check: readVal('#hdCheck'), stop: readVal('#hdStop'), take: readVal('#hdTake') }); },
   holdDel: (v, el) => del('holds', el.dataset.id),
   trSide: v => { UI.trSide = v; },

@@ -1,5 +1,5 @@
 // Offline cache for the app shell. Sheet traffic (script.google.com) always goes to the network.
-const CACHE = 'planner-v8';
+const CACHE = 'planner-v9';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'tabs.js', 'icons/gungsang.png', 'icons/bday-cake.png', 'icons/bday-cat.png', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'fonts/Pretendard-Regular.woff2', 'fonts/Pretendard-Bold.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
