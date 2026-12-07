@@ -241,18 +241,20 @@ function memoSection(s) {
 // ================= 경제 =================
 const KINDS = [['cpi', 'CPI'], ['fomc', 'FOMC'], ['earn', '실적'], ['check', '점검'], ['etc', '기타']];
 const DEF_BRIEFS = [
-  { id: 'cpi', title: 'CPI 브리핑', lines: ['물가 예상보다 [높음] → 금리 인하 늦어짐 → 반도체 ↓, 달러 ↑', '물가 예상보다 [낮음] → 금리 인하 기대 → 반도체 ↑', '레버리지 ETF는 [하루 2배]로 흔들림 → 발표 당일 변동 큼'] },
-  { id: 'fomc', title: 'FOMC 브리핑', lines: ['금리 [오래 높게 유지] 신호 → 성장주·반도체 ↓, 달러 ↑', '금리 [인하 신호] → 성장주·반도체 ↑', '발표보다 [기자회견 말]에 시장이 더 크게 움직이기도 함'] },
-  { id: 'earn', title: '실적 브리핑', lines: ['[실적·전망 둘 다 좋음] → 상승', '실적 좋아도 [전망 나쁘면] → 하락 가능', '대형 반도체 실적 → [반도체 ETF 전체]에 영향'] },
+  { id: 'cpi', title: 'CPI 브리핑', lines: ['물가 예상보다 [높음] → 금리 부담 커짐(추가 인상 우려) → 반도체 ↓, 달러 ↑', '물가 예상보다 [낮음] → 금리 부담 완화 기대 → 반도체 ↑', 'SOXL 같은 3배 레버리지는 [하루 3배]로 흔들림 → 발표 당일 변동 큼'] },
+  { id: 'fomc', title: 'FOMC 브리핑', lines: ['결과가 [예상대로] → 이미 반영돼서 영향 작을 수 있음', '앞으로 금리 [더 높게·오래] 시사 → 성장주·반도체 ↓, 달러 ↑ / [덜 올리거나 내림] 시사 → 반도체 반등 가능', '발표보다 [기자회견] 말에 시장이 더 크게 움직이기도 함'] },
+  { id: 'earn', title: '실적 브리핑', lines: ['[실적·전망 둘 다 좋음] → 상승', '실적 좋아도 [기대만큼 아님]·전망 나쁨 → 하락 가능 (재료 소멸)', '대형 반도체 실적 → [반도체 ETF 전체]에 영향'] },
   { id: 'check', title: '점검 브리핑', lines: ['[손절선] 넘음 → 정한 기준대로', '한 종목 [비중] 너무 큼 → 나눠 담기 고려', '레버리지 오래 보유 → [변동성 손실] 쌓일 수 있음'] },
 ];
 const briefList = () => DEF_BRIEFS.map(d => { const r = S.briefs.find(b => b.id === d.id); return r ? { id: r.id, title: r.title || d.title, lines: r.lines ? r.lines.split('\n').filter(Boolean) : [] } : d; }).concat(S.briefs.filter(b => !DEF_BRIEFS.some(d => d.id === b.id)).map(b => ({ id: b.id, title: b.title, lines: (b.lines || '').split('\n').filter(Boolean) })));
 const hl = line => esc(line).replace(/\[([^\]]+)\]/g, '<b style="background:linear-gradient(transparent 55%,var(--yellow) 55%)">$1</b>');
 const kindName = k => (KINDS.find(x => x[0] === k) || [k, k])[1];
 const tradesOn = s => S.trades.filter(t => t.date === s);
+const ecTimes = () => jcfg('경제시간', {});
+const ecTime = e => e.time_kst != null ? e.time_kst : (ecTimes()[e.id] || '');
 function briefCard(e) {
   const b = briefList().find(x => x.id === e.kind); if (!b) return '';
-  return `<div style="background:var(--soft);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:6px"><div class="row"><span class="chip sm y" style="display:inline-flex;align-items:center">${esc(b.title)}</span><span class="s12 muted">${esc(e.title)} · 떠올릴 것</span></div>${b.lines.map(l => `<div class="s14" style="line-height:1.45">• ${hl(l)}</div>`).join('')}<div class="row" style="padding-top:4px"><span class="label">방향</span><div class="chips">${['유지', '줄이기', '늘리기', '관망'].map(d => chip(e.dir === d, 'ecDir', d, d, { id: e.id })).join('')}</div></div></div>`;
+  return `<div style="background:var(--soft);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:6px"><div class="row"><span class="chip sm y" style="display:inline-flex;align-items:center">${esc(b.title)}</span>${ecTime(e) ? `<span class="chip sm y" style="display:inline-flex;align-items:center">한국 시간 ${esc(ecTime(e))}</span>` : ''}<span class="s12 muted">떠올릴 것</span></div>${b.lines.map(l => `<div class="s14" style="line-height:1.45">• ${hl(l)}</div>`).join('')}<div class="row" style="padding-top:4px"><span class="label">방향</span><div class="chips">${['유지', '줄이기', '늘리기', '관망'].map(d => chip(e.dir === d, 'ecDir', d, d, { id: e.id })).join('')}</div></div></div>`;
 }
 function tradeRow(t) {
   let x = `<div class="sec"><div class="row"><span class="s12 muted" style="width:40px">${md(t.date)}</span><span class="pill" style="${t.side === '매수' ? 'background:var(--dark);color:var(--card);border-color:var(--dark)' : ''}">${esc(t.side)}</span><span class="grow b">${esc(t.name)}</span>${t.logged ? stampHtml('완', 26) : ''}${B('trDel', '빼기', { id: t.id })}</div>`;
@@ -267,8 +269,8 @@ function vEcon() {
   if (tab === 'plan') {
     h += mapCard();
     const up = S.econ.filter(e => e.date >= t).sort((a, b) => a.date.localeCompare(b.date));
-    if (up[0]) h += `<div class="banner" style="cursor:default"><div class="grow"><div class="s12 muted2">다음 일정</div><div style="font-weight:600;font-size:17px;margin-top:2px">${md(up[0].date)} ${esc(up[0].title)}</div></div><span style="font-size:22px;font-weight:600">${dday(up[0].date)}</span></div>`;
-    h += `<div class="card"><h2>다가오는 일정</h2>${up.map(e => `<div class="sec"><div class="row"><span class="b" style="width:48px">${dday(e.date)}</span><div class="grow"><div class="b">${esc(e.title)}</div><div class="s12 muted">${dayLabel(e.date)}${e.alert ? ' · 알림 켬' : ''}</div></div><span class="pill">${kindName(e.kind)}</span>${B('ecDel', '빼기', { id: e.id })}</div></div>`).join('') || '<div class="s13 muted">아직 없어요</div>'}${econForm('')}</div>`;
+    if (up[0]) h += `<div class="banner" style="cursor:default"><div class="grow"><div class="s12 muted2">다음 일정</div><div style="font-weight:600;font-size:17px;margin-top:2px">${md(up[0].date)} ${esc(up[0].title)}</div>${ecTime(up[0]) ? `<div class="s13 muted2">한국 시간 ${esc(ecTime(up[0]))}</div>` : ''}</div><span style="font-size:22px;font-weight:600">${dday(up[0].date)}</span></div>`;
+    h += `<div class="card"><h2>다가오는 일정</h2>${up.map(e => `<div class="sec"><div class="row"><span class="b" style="width:48px">${dday(e.date)}</span><div class="grow"><div class="b">${esc(e.title)}</div><div class="s12 muted">${dayLabel(e.date)}${ecTime(e) ? ' · 한국 시간 ' + esc(ecTime(e)) : ''}${e.alert ? ' · 알림 켬' : ''}</div></div><span class="pill">${kindName(e.kind)}</span>${B('ecEditOn', '고치기', { id: e.id })}${B('ecDel', '빼기', { id: e.id })}</div>${UI.ecEdit === e.id ? econForm('', e) : ''}</div>`).join('') || '<div class="s13 muted">아직 없어요</div>'}${UI.ecEdit ? '' : econForm('')}</div>`;
     h += `<div class="card"><h2>보유 중 · 다시 볼 날</h2>${S.holds.map(x => `<div class="sec"><div class="between"><span class="b">${esc(x.name)}</span><div class="row"><span class="chip sm y" style="display:inline-flex;align-items:center">${x.check ? md(x.check) + ' 점검' : '점검일 없음'}</span>${B('holdDel', '빼기', { id: x.id })}</div></div><div class="s13 muted2">손절 <b>${esc(x.stop || '—')}</b> · 익절 <b>${esc(x.take || '—')}</b></div></div>`).join('') || '<div class="s13 muted">아직 없어요</div>'}
     <div class="sec"><div class="row"><input class="input grow" id="hdName" placeholder="종목"><input class="input" type="date" id="hdCheck" style="width:150px" aria-label="점검일"></div><div class="row"><input class="input grow" id="hdStop" placeholder="손절 기준"><input class="input grow" id="hdTake" placeholder="익절 기준"><button type="button" class="btn" data-act="holdAdd">추가</button></div></div></div>`;
   } else if (tab === 'watch') {
@@ -283,25 +285,25 @@ function vEcon() {
   }
   return h;
 }
-function econForm(date) {
-  const k = UI.ecKind || 'cpi', al = !!UI.ecAlert;
-  return `<div class="sec"><div class="s12 muted">일정 추가</div><div class="row">${date ? '' : `<input class="input" type="date" id="ecDate" style="width:150px" aria-label="날짜">`}<input class="input grow" id="ecTitle" placeholder="예: 미국 CPI 발표"></div><div class="chips">${KINDS.map(([v, l]) => chip(k === v, 'ecKind', v, l)).join('')}</div><div class="row"><button type="button" class="check" data-act="ecAlert" style="width:auto;min-height:36px"><span class="switch ${al ? 'on' : ''}"></span><span class="s13">전날 알림</span></button><span class="grow"></span><button type="button" class="btn" data-act="ecAdd" data-v="${date}">추가</button></div></div>`;
+function econForm(date, e) {
+  const k = UI.ecKind || (e && e.kind) || 'cpi', al = UI.ecAlert != null ? !!UI.ecAlert : !!(e && e.alert);
+  return `<div class="sec"><div class="s12 muted">${e ? '일정 고치기' : '일정 추가'}</div><div class="row">${date && !e ? '' : `<input class="input" type="date" id="ecDate" value="${e ? e.date : ''}" style="width:150px" aria-label="날짜">`}<input class="input grow" id="ecTitle" value="${e ? esc(e.title) : ''}" placeholder="예: 미국 CPI 발표"></div><div class="row"><span class="s13 muted2">한국 시간</span><input class="input" type="time" id="ecTime" value="${e ? esc(ecTime(e)) : ''}" style="width:130px" aria-label="한국 시간"><span class="s11 muted">정해져 있으면</span></div><div class="chips">${KINDS.map(([v, l]) => chip(k === v, 'ecKind', v, l)).join('')}</div><div class="row"><button type="button" class="check" data-act="ecAlert" style="width:auto;min-height:36px"><span class="switch ${al ? 'on' : ''}"></span><span class="s13">전날 알림</span></button><span class="grow"></span>${e ? B('ecEditOff', '취소') : ''}<button type="button" class="btn" data-act="ecAdd" data-v="${date}" data-id="${e ? e.id : ''}">${e ? '저장' : '추가'}</button></div></div>`;
 }
 function econCell(s, inM) {
   if (!inM) return { bg: '', html: '' };
   const ev = S.econ.filter(e => e.date === s).concat(mapOn(s).filter(m => !S.econ.some(e => e.date === s && (e.title === m.title || e.kind === m.kind)))), tr = tradesOn(s);
-  let html = ev.slice(0, 2).map(e => `<span class="tt" style="font-size:10px;font-weight:500;line-height:1.25;word-break:keep-all">${esc(e.title)}</span>`).join('');
+  let html = ev.slice(0, 2).map(e => `${ecTime(e) ? `<span class="tm" style="font-size:9px;color:var(--sub);line-height:1.1">${esc(ecTime(e))}</span>` : ''}<span class="tt" style="font-size:10px;font-weight:500;line-height:1.25;word-break:keep-all">${esc(e.title)}</span>`).join('');
   html += S.watch.filter(w => w.check === s && w.state !== '보유로 옮김').concat(S.holds.filter(x => x.check === s)).slice(0, 2).map(w => `<span class="tt" style="font-size:9px;line-height:1.2;color:var(--sub)">👀${esc(w.name)}</span>`).join('');
   if (tr.length) html += tr.every(x => x.logged) ? `<span class="tt" style="font-size:10px">매매</span>${stampHtml('완', 16)}` : `<span class="tt" style="font-size:10px;font-weight:800">기록 전</span>`;
   return { bg: tr.length ? 'var(--yellow)' : '', html };
 }
 function econPanel(s) {
   const ev = S.econ.filter(e => e.date === s), tr = tradesOn(s);
-  let x = mapOn(s).map(mapEventCard).join('') + ev.map(e => `<div class="sec"><div class="row"><span class="pill">${kindName(e.kind)}</span><span class="grow b">${esc(e.title)}</span>${B('ecDel', '빼기', { id: e.id })}</div>${mapOn(s).some(m => m.kind === e.kind) ? '<div class="s12 muted">위 시장 지도 카드와 같은 일정이에요</div>' : briefCard(e)}</div>`).join('');
+  let x = mapOn(s).map(mapEventCard).join('') + ev.map(e => `<div class="sec"><div class="row"><span class="pill">${kindName(e.kind)}</span><span class="grow b">${esc(e.title)}</span>${B('ecEditOn', '고치기', { id: e.id })}${B('ecDel', '빼기', { id: e.id })}</div>${UI.ecEdit === e.id ? econForm(s, e) : mapOn(s).some(m => m.kind === e.kind) ? '<div class="s12 muted">위 시장 지도 카드와 같은 일정이에요</div>' : briefCard(e)}</div>`).join('');
   if (tr.length) x += `<div class="sec"><div class="s12 muted">이날 매매 · 기록했는지</div>${tr.map(t => `<div class="row"><span class="pill">${esc(t.side)}</span><span class="grow">${esc(t.name)}</span>${t.logged ? stampHtml('완', 24) : B('goLog', '기록하러 가기', { id: t.id, cls: 'chip sm y' })}</div>`).join('')}</div>`;
   const wl = S.watch.filter(w => w.check === s && w.state !== '보유로 옮김'), hl2 = S.holds.filter(h => h.check === s);
   if (wl.length || hl2.length) x += `<div class="sec"><div class="s12 muted">이날 다시 볼 종목</div>${wl.map(w => `<div class="row"><span class="b grow">${esc(w.name)}</span><span class="s12 muted2">타점 ${esc(w.entry || '—')} · 목표 ${esc(w.target || '—')}</span>${B('wGo', '자세히', { id: w.id, cls: 'chip sm y' })}</div>`).join('')}${hl2.map(h => `<div class="row"><span class="b grow">${esc(h.name)}</span><span class="s12 muted2">보유 · 손절 ${esc(h.stop || '—')} · 익절 ${esc(h.take || '—')}</span></div>`).join('')}</div>`;
-  return x + econForm(s);
+  return x + (UI.ecEdit ? '' : econForm(s));
 }
 
 // ---------- 다음 주 시장 지도 (매주 일요일 저녁 예약 작업이 data/market-map.json 을 새로 써요) ----------
@@ -562,8 +564,12 @@ const ACT2 = {
   memoDel: (v, el) => del('memos', el.dataset.id),
   memoFold: v => { UI.memoOpenP = Object.assign({}, UI.memoOpenP); UI.memoOpenP[v] = !UI.memoOpenP[v]; },
   // 경제
-  ecTab: v => { UI.ecTab = v; }, ecKind: v => { UI.ecKind = v; }, ecAlert: () => { UI.ecAlert = !UI.ecAlert; },
-  ecAdd: v => { const date = v || readVal('#ecDate'), title = readVal('#ecTitle').trim(); if (!date || !title) { toast('날짜와 내용을 적어주세요'); return; } put('econ', { id: uid(), date, title, kind: UI.ecKind || 'cpi', alert: !!UI.ecAlert, dir: '' }); syncAlerts(); toast('추가했어요'); },
+  ecTab: v => { UI.ecTab = v; }, ecKind: v => { UI.ecKind = v; }, ecAlert: () => { UI.ecAlert = !(UI.ecAlert != null ? UI.ecAlert : !!(S.econ.find(x => x.id === UI.ecEdit) || {}).alert); },
+  ecEditOn: (v, el) => { UI.ecEdit = UI.ecEdit === el.dataset.id ? null : el.dataset.id; UI.ecKind = null; UI.ecAlert = null; },
+  ecEditOff: () => { UI.ecEdit = null; UI.ecKind = null; UI.ecAlert = null; },
+  ecAdd: (v, el) => { const old = S.econ.find(x => x.id === el.dataset.id); const date = readVal('#ecDate') || v, title = readVal('#ecTitle').trim(); if (!date || !title) { toast('날짜와 내용을 적어주세요'); return; }
+    const id = old ? old.id : uid(); put('econ', Object.assign({}, old || { dir: '' }, { id, date, title, kind: UI.ecKind || (old && old.kind) || 'cpi', alert: UI.ecAlert != null ? !!UI.ecAlert : !!(old && old.alert) }));
+    const tm = ecTimes(); const tv = readVal('#ecTime'); if (tv) tm[id] = tv; else delete tm[id]; setJ('경제시간', tm); UI.ecEdit = null; UI.ecKind = null; UI.ecAlert = null; syncAlerts(); toast('추가했어요'); },
   ecDel: (v, el) => { unsendAlerts(el.dataset.id); del('econ', el.dataset.id); },
   ecDir: (v, el) => { const e = S.econ.find(x => x.id === el.dataset.id); if (e) { e.dir = e.dir === v ? '' : v; put('econ', e); } },
   wNew: () => { UI.wEdit = 'new'; UI.wState = ''; }, wCancel: () => { UI.wEdit = null; UI.wState = ''; },

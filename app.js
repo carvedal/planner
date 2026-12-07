@@ -25,7 +25,7 @@ const TABS = {
 };
 const NUM = new Set(['y','m','d','ord','level','s','di','f','p','es','edi']);
 const BOOL = new Set(['lunar','adj','alert','made','shot','got','done','logged']);
-const VERSION = '0.3.0';
+const VERSION = '0.3.1';
 const LS = { data: 'planner.data', conn: 'planner.conn', queue: 'planner.queue', ui: 'planner.ui' };
 const SLOTS = ['아침', '점심', '저녁', '취침 전'];
 const COLORS = [['#FFDD9C', '노랑'], ['#F6D3CF', '분홍'], ['#DDEBC8', '연두'], ['#E2DAF2', '보라'], ['#D6E4F5', '하늘'], ['', '색 없음']];
@@ -339,7 +339,7 @@ function syncAlerts() {
   if (!conn()) return;
   const sent = (() => { try { return JSON.parse(cfg('캘린더보냄', '[]')); } catch (e) { return []; } })();
   const want = [];
-  for (let i = 0; i < 60; i++) { const s = addDays(today(), i); S.events.filter(e => e.alert && occurs(e, s)).forEach(e => want.push({ k: `${e.id}@${s}`, e, s })); (S.econ || []).filter(e => e.alert && e.date === s).forEach(e => want.push({ k: `${e.id}@${s}`, e: { title: '[경제] ' + e.title, time: '' }, s })); }
+  for (let i = 0; i < 60; i++) { const s = addDays(today(), i); S.events.filter(e => e.alert && occurs(e, s)).forEach(e => want.push({ k: `${e.id}@${s}`, e, s })); (S.econ || []).filter(e => e.alert && e.date === s).forEach(e => want.push({ k: `${e.id}@${s}`, e: { title: '[경제] ' + e.title, time: ecTime(e) }, s })); }
   const add = want.filter(w => !sent.includes(w.k));
   if (!add.length) return;
   add.forEach(w => queue({ op: 'cal', id: w.k, title: w.e.title, date: w.s, time: w.e.time || '' }));
