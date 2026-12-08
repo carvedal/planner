@@ -25,7 +25,7 @@ const TABS = {
 };
 const NUM = new Set(['y','m','d','ord','level','s','di','f','p','es','edi']);
 const BOOL = new Set(['lunar','adj','alert','made','shot','got','done','logged']);
-const VERSION = '0.3.2';
+const VERSION = '0.3.3';
 const LS = { data: 'planner.data', conn: 'planner.conn', queue: 'planner.queue', ui: 'planner.ui' };
 const SLOTS = ['아침', '점심', '저녁', '취침 전'];
 const COLORS = [['#FFDD9C', '노랑'], ['#F6D3CF', '분홍'], ['#DDEBC8', '연두'], ['#E2DAF2', '보라'], ['#D6E4F5', '하늘'], ['', '색 없음']];
@@ -302,6 +302,7 @@ function dayPanel(s) {
   const l = lunarOf(s);
   const chip = (on, act, v, label) => `<button type="button" class="chip sm line ${on ? 'on' : ''}" data-act="${act}" data-v="${v}">${label}</button>`;
   html += `<div class="sec"><div class="s12 muted">${f.editId ? '일정 고치기' : '일정 추가'}</div>
+  ${f.editId ? `<div class="row"><span class="label">날짜</span><input class="input" type="date" id="evDate" value="${s}" style="width:160px" aria-label="날짜 옮기기"><span class="s11 muted">${f.rep === 'none' ? '바꾸면 그날로 옮겨져요' : '반복 일정은 전부 같이 옮겨져요'}</span></div>` : ''}
   <div class="row"><input class="input" type="time" id="evTime" value="${esc(f.time)}" style="width:108px;flex-shrink:0" aria-label="시간 (선택)"><input class="input grow" id="evTitle" placeholder="일정 내용 (예: 병원)" value="${esc(f.title)}"><button type="button" class="btn" data-act="saveEv">${f.editId ? '수정 저장' : '추가'}</button></div>
   <div class="row" style="min-height:40px"><span class="label">반복</span><div class="chips">${chip(f.rep === 'none', 'fRep', 'none', '안 함')}${chip(f.rep === 'month', 'fRep', 'month', `매월 ${d.getDate()}일`)}${chip(f.rep === 'year', 'fRep', 'year', `매년 ${d.getMonth() + 1}/${d.getDate()}`)}</div></div>`;
   if (f.rep === 'year') html += `<div class="row" style="min-height:40px"><span class="label">날짜</span><div class="chips">${chip(!f.lunar, 'fLunar', '0', '양력')}${chip(f.lunar, 'fLunar', '1', l ? `음력 (${l.m}/${l.d})` : '음력')}</div></div>`;
@@ -374,13 +375,16 @@ const ACT = {
   saveEv: () => {
     const f = form(), title = readVal('#evTitle').trim(), time = readVal('#evTime');
     if (!title) { toast('일정 내용을 적어주세요'); return; }
-    const d = parse(UI.sel), l = lunarOf(UI.sel);
+    const nd = f.editId ? (readVal('#evDate') || UI.sel) : UI.sel, moved = nd !== UI.sel;
+    const d = parse(nd), l = lunarOf(nd);
     if (f.editId) {
       const e = S.events.find(x => x.id === f.editId); if (!e) return;
-      const dateChanged = f.rep !== e.rep || f.lunar !== e.lunar;
+      const dateChanged = moved || f.rep !== e.rep || f.lunar !== e.lunar;
+      if (moved && e.skip) e.skip = '';
       Object.assign(e, { title, time, color: f.color, alert: f.alert });
       if (dateChanged) Object.assign(e, { rep: f.rep, lunar: f.rep === 'year' && f.lunar }, f.rep === 'year' && f.lunar && l ? { m: l.m, d: l.d } : { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() });
-      unsendAlerts(e.id); upsert('events', e); toast('고쳤어요');
+      unsendAlerts(e.id); upsert('events', e); toast(moved ? `${md(nd)}로 옮겼어요` : '고쳤어요');
+      if (moved) { UI.sel = nd; UI.calMonth = nd.slice(0, 7); }
     } else {
       const lun = f.rep === 'year' && f.lunar && l;
       const e = { id: uid(), title, time, rep: f.rep, lunar: !!lun, y: d.getFullYear(), m: lun ? l.m : d.getMonth() + 1, d: lun ? l.d : d.getDate(), color: f.color, prep: '', adj: false, alert: f.alert };
