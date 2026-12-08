@@ -36,7 +36,7 @@ function doGet(e) {
       const v = sh.getDataRange().getValues(); if (v.length < 1) return;
       const h = v[0].map(String);
       data[name] = v.slice(1).filter(r => r.some(c => c !== '')).map(r => {
-        const o = {}; h.forEach((k, i) => { let c = r[i]; if (c instanceof Date) c = Utilities.formatDate(c, TZ, 'yyyy-MM-dd'); o[k] = c; }); return o;
+        const o = {}; h.forEach((k, i) => { let c = r[i]; if (c instanceof Date) c = Utilities.formatDate(c, TZ, c.getFullYear() < 1900 ? 'HH:mm' : 'yyyy-MM-dd'); o[k] = c; }); return o;
       });
     });
     return json_({ ok: true, data: data });

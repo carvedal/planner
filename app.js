@@ -25,7 +25,7 @@ const TABS = {
 };
 const NUM = new Set(['y','m','d','ord','level','s','di','f','p','es','edi']);
 const BOOL = new Set(['lunar','adj','alert','made','shot','got','done','logged']);
-const VERSION = '0.3.4';
+const VERSION = '0.3.5';
 const LS = { data: 'planner.data', conn: 'planner.conn', queue: 'planner.queue', ui: 'planner.ui' };
 const SLOTS = ['아침', '점심', '저녁', '취침 전'];
 const COLORS = [['#FFDD9C', '노랑'], ['#F6D3CF', '분홍'], ['#DDEBC8', '연두'], ['#E2DAF2', '보라'], ['#D6E4F5', '하늘'], ['', '색 없음']];
@@ -102,7 +102,9 @@ function blank() {
 const conn = () => store.get(LS.conn, null);
 function persist() { store.set(LS.data, S); }
 function header(type) { return TABS[type].cols.map(c => c[1]); }
-function rowOf(type, obj) { return TABS[type].cols.map(([f]) => BOOL.has(f) ? (obj[f] ? 'Y' : '') : (obj[f] == null ? '' : obj[f])); }
+// 시트가 '14:00' 같은 글자를 시각으로 바꿔 버리지 않게, 시각처럼 보이는 값은 앞에 ' 를 붙여 글자로 저장해요
+const asText = v => typeof v === 'string' && /^\d{1,2}:\d{2}$/.test(v) ? "'" + v : v;
+function rowOf(type, obj) { return TABS[type].cols.map(([f]) => BOOL.has(f) ? (obj[f] ? 'Y' : '') : (obj[f] == null ? '' : asText(obj[f]))); }
 function queue(op) { if (!conn()) return; const q = store.get(LS.queue, []); q.push(op); store.set(LS.queue, q); flushSoon(); }
 function upsert(type, obj) { persist(); queue({ op: 'upsert', tab: TABS[type].tab, header: header(type), row: rowOf(type, obj) }); }
 function removeRow(type, id) { persist(); queue({ op: 'delete', tab: TABS[type].tab, header: header(type), id }); }
@@ -122,7 +124,7 @@ async function flush() {
 function normalize(raw) {
   const out = {};
   for (const t in TABS) {
-    out[t] = (raw[TABS[t].tab] || []).map(row => { const o = {}; TABS[t].cols.forEach(([f, h]) => { let v = row[h]; if (NUM.has(f)) v = Number(v) || 0; else if (BOOL.has(f)) v = v === true || v === 'Y' || v === 'TRUE'; else v = v == null ? '' : String(v); o[f] = v; }); return o; })
+    out[t] = (raw[TABS[t].tab] || []).map(row => { const o = {}; TABS[t].cols.forEach(([f, h]) => { let v = row[h]; if (NUM.has(f)) v = Number(v) || 0; else if (BOOL.has(f)) v = v === true || v === 'Y' || v === 'TRUE'; else v = v == null ? '' : String(v); if (typeof v === 'string' && v[0] === "'") v = v.slice(1); if (f === 'time' && v && !/^\d{1,2}:\d{2}$/.test(v)) v = ''; o[f] = v; }); return o; })
       .filter(o => Object.values(o).some(v => v !== '' && v !== 0 && v !== false));
   }
   return out;
@@ -462,6 +464,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
 (async function start() {
   S = store.get(LS.data, null) || (typeof SEED !== 'undefined' ? SEED : blank());
   for (const t in TABS) if (!S[t]) S[t] = [];
+  (S.events || []).forEach(e => { if (e.time && !/^\d{1,2}:\d{2}$/.test(e.time)) e.time = ''; });
   persist(); render(); loadMap();
   if (location.hash.slice(1) && NAV.some(n => n[0] === location.hash.slice(1))) { UI.view = location.hash.slice(1); render(); }
   if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
