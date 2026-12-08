@@ -25,7 +25,7 @@ const TABS = {
 };
 const NUM = new Set(['y','m','d','ord','level','s','di','f','p','es','edi']);
 const BOOL = new Set(['lunar','adj','alert','made','shot','got','done','logged']);
-const VERSION = '0.3.1';
+const VERSION = '0.3.2';
 const LS = { data: 'planner.data', conn: 'planner.conn', queue: 'planner.queue', ui: 'planner.ui' };
 const SLOTS = ['아침', '점심', '저녁', '취침 전'];
 const COLORS = [['#FFDD9C', '노랑'], ['#F6D3CF', '분홍'], ['#DDEBC8', '연두'], ['#E2DAF2', '보라'], ['#D6E4F5', '하늘'], ['', '색 없음']];
@@ -297,6 +297,7 @@ function dayPanel(s) {
     evs.forEach(e => prepOf(e).forEach((p, j) => { html += checkRow(`pr:${e.id}:${s}:${p}`, p, '', `<button type="button" class="mini" data-act="editPrep" data-id="${e.id}" data-j="${j}">고치기</button><button type="button" class="mini" data-act="delPrep" data-id="${e.id}" data-j="${j}">빼기</button>`); }));
     html += `<div class="row" style="margin-top:4px"><input class="input grow" id="prepInput" placeholder="준비할 것 (예: 우산)" value="${ck ? esc(prepOf(S.events.find(x => x.id === ck.id) || {})[ck.j] || '') : ''}"><button type="button" class="btn" data-act="savePrep" data-id="${ck ? ck.id : target.id}">${ck ? '수정 저장' : '추가'}</button></div></div>`;
   }
+  if (UI.theme === 'all' && !(UI.form && UI.form.editId)) return html + todayExtra(s) + addChooser(s) + `</div>`;
   const f = UI.form || { title: '', time: '', rep: 'none', lunar: false, color: '#FFDD9C', alert: false };
   const l = lunarOf(s);
   const chip = (on, act, v, label) => `<button type="button" class="chip sm line ${on ? 'on' : ''}" data-act="${act}" data-v="${v}">${label}</button>`;

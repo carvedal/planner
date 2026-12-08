@@ -484,6 +484,14 @@ function dinnerChip(s) {
   return `<button type="button" class="chip ${din.length ? 'y' : ''}" data-act="calTheme" data-v="meal">${din.length ? '저녁 · ' + esc(din.map(m => m.name).join(' · ')) : '저녁 메뉴 정하기'} ›</button>`;
 }
 
+// ---------- 달력 '전체' 탭: 무엇을 넣을지 고르면 그 탭으로 ----------
+function addChooser(s) {
+  const L = [['plan', '일정'], ['meal', '식단'], ['econ', '경제'], ['ex', '운동'], ['ch', '채널'], ['health', '건강']];
+  let h = `<div class="sec"><div class="s12 muted">이날 무엇을 넣을까요? · 고르면 그 탭으로 넘어가요</div><div class="chips">${L.map(([k, l]) => `<button type="button" class="chip sm y" data-act="pickTheme" data-v="${k}">+ ${l}</button>`).join('')}<button type="button" class="chip sm ${UI.memoDay === s ? 'on' : 'y'}" data-act="memoDayOpen" data-v="${s}">+ 메모</button></div>`;
+  if (UI.memoDay === s) h += `<div class="row"><input class="input grow" id="memoDayText" placeholder="이날 할 일 (메모 탭에도 들어가요)"><button type="button" class="btn" data-act="memoDayAdd" data-v="${s}">추가</button></div>`;
+  return h + '</div>';
+}
+
 // ---------- 오늘 화면 · 설정에 붙는 것 ----------
 function todayExtra(s) {
   let x = memoSection(s);
@@ -553,6 +561,9 @@ const ACT2 = {
   exPick: (v, el) => { const s = el.dataset.id, l = exList(s); const nl = !v ? [] : l.includes(v) ? l.filter(x => x !== v) : l.concat([v]); put('exdays', { id: s, list: nl.join(' | ') }); },
   exWeekly: (v, el) => { const s = el.dataset.id, w = exWeekly(), d = parse(s).getDay(), f = jcfg('운동요일시작', {}); w[d] = exList(s); f[d] = s; setJ('운동요일', w); setJ('운동요일시작', f); toast(`매주 ${DOW[parse(s).getDay()]}요일에 들어가요`); },
   exKindAdd: v => { const n = readVal('#exNew').trim(); if (!n) return; if (!exKinds().includes(n)) setJ('운동종류', exKinds().concat([n])); put('exdays', { id: v, list: exList(v).concat([n]).join(' | ') }); },
+  pickTheme: v => { UI.theme = v; UI.form = null; setTimeout(() => { const c = document.querySelectorAll('#view .card'); const p = c[c.length - 1]; if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); const t = v === 'plan' && document.getElementById('evTitle'); if (t) t.focus({ preventScroll: true }); }, 60); },
+  memoDayOpen: v => { UI.memoDay = UI.memoDay === v ? null : v; },
+  memoDayAdd: v => { const t = readVal('#memoDayText').trim(); if (!t) return; put('memos', { id: uid(), text: t, proj: '', date: v, done: false, at: today() }); UI.memoDay = null; toast(md(v) + ' 메모를 넣었어요'); },
   // 메모
   memoTab: v => { UI.memoTab = v; },
   memoAdd: () => { const t = readVal('#memoText').trim(); if (!t) return; put('memos', { id: uid(), text: t, proj: '', date: '', done: false, at: today() }); UI.memoTab = 'inbox'; },
