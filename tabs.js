@@ -194,14 +194,49 @@ function hrForm(s, items) {
 const exKinds = () => jcfg('운동종류', ['유산소', '근력', '스트레칭']);
 const exWeekly = () => jcfg('운동요일', {});
 const exList = s => { const r = S.exdays.find(x => x.id === s); if (r) return r.list ? r.list.split(' | ').filter(Boolean) : []; const w = parse(s).getDay(), from = jcfg('운동요일시작', {})[w]; return from && s >= from ? exWeekly()[w] || [] : []; };
+// ---------- 날씨: 운동 시간에 비·눈 오는지만 (Open-Meteo, 키 없이 무료 · 최대 16일 앞까지) ----------
+let WX = null, wxAt = 0;
+const wxPlace = () => jcfg('날씨위치', { name: '포천', lat: 37.894, lon: 127.200 });
+function exWindow() { const b = (jcfg('시간표', []) || []).find(x => x[0] === '운동'); return b ? [b[1], b[2]] : [19.5, 20.5]; }
+async function loadWx() {
+  if (Date.now() - wxAt < 30 * 60e3) return; wxAt = Date.now();
+  const c = store.get('planner.wx', null);
+  if (c && Date.now() - c.at < 3 * 3600e3 && c.key === JSON.stringify(wxPlace())) { WX = c.data; return; }
+  try {
+    const p = wxPlace(), u = `https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&hourly=precipitation_probability,precipitation,snowfall,weather_code&timezone=Asia%2FSeoul&forecast_days=16`;
+    const r = await fetch(u); if (!r.ok) return; const j = await r.json(); if (!j.hourly) return;
+    WX = j.hourly; store.set('planner.wx', { at: Date.now(), key: JSON.stringify(p), data: WX }); if (UI.view === 'calendar' && UI.theme === 'ex') render();
+  } catch (e) { /* 오프라인이면 날씨 없이 */ }
+}
+// 그날 운동 시간대에 비(rain)·눈(snow)이 오는지. 아니면 null
+function wxAtEx(s) {
+  if (!WX || !WX.time) return null;
+  const [a, b] = exWindow(), h0 = Math.floor(a), h1 = Math.max(h0, Math.ceil(b) - 1);
+  let pr = 0, mm = 0, snow = false, rain = false;
+  for (let h = h0; h <= h1; h++) {
+    const i = WX.time.indexOf(`${s}T${pad(h)}:00`); if (i < 0) return null;
+    const p = WX.precipitation_probability[i] || 0, q = WX.precipitation[i] || 0, sn = WX.snowfall[i] || 0, c = WX.weather_code[i] || 0;
+    pr = Math.max(pr, p); mm += q;
+    if (sn > 0 || (c >= 71 && c <= 77) || c === 85 || c === 86) snow = true;
+    else if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) rain = true;
+  }
+  if (!(pr >= 50 || mm >= 0.3 || snow || rain)) return null;
+  return { kind: snow ? 'snow' : 'rain', pr, mm: Math.round(mm * 10) / 10 };
+}
+const wxIcon = w => w.kind === 'snow' ? '❄️' : '☔';
+function wxBadge(s) { const w = wxAtEx(s); return w ? `<span style="font-size:13px;line-height:1">${wxIcon(w)}</span>` : ''; }
+
 function exCell(s, inM) {
-  const l = inM ? exList(s) : []; if (!l.length) return { bg: '', html: '' };
+  const wb = inM && s >= today() ? wxBadge(s) : '';
+  const l = inM ? exList(s) : []; if (!l.length) return { bg: '', html: wb };
   const done = l.filter(x => isOn(`ex:${s}:${x}`));
-  return { bg: done.length ? 'var(--yellow)' : '', html: `<span class="tt" style="font-size:10px;white-space:pre-line;line-height:1.25">${l.map(x => isOn(`ex:${s}:${x}`) ? `<b>${esc(x)}</b>` : `<span style="font-weight:400">${esc(x)}</span>`).join('\n')}</span>` };
+  return { bg: done.length ? 'var(--yellow)' : '', html: wb + `<span class="tt" style="font-size:10px;white-space:pre-line;line-height:1.25">${l.map(x => isOn(`ex:${s}:${x}`) ? `<b>${esc(x)}</b>` : `<span style="font-weight:400">${esc(x)}</span>`).join('\n')}</span>` };
 }
 function exPanel(s) {
   const l = exList(s), w = parse(s).getDay(), wk = exWeekly(), same = JSON.stringify(wk[w] || []) === JSON.stringify(l) && l.length;
-  let x = l.length ? `<div class="sec"><div class="s12 muted">운동 · 했으면 체크</div>${l.map(n => { const k = `ex:${s}:${n}`; return `<button type="button" class="check mk ${isOn(k) ? 'on' : ''}" data-act="check" data-k="${esc(k)}"><span class="box">${isOn(k) ? '✓' : ''}</span><span class="t grow">${esc(n)}</span></button>`; }).join('')}</div>` : '';
+  const wx = s >= today() ? wxAtEx(s) : null, [wa, wb2] = exWindow(), hm = v => `${pad(Math.floor(v))}:${pad(Math.round((v % 1) * 60))}`;
+  let x = wx ? `<div class="sec"><div class="row" style="background:var(--soft);border-radius:14px;padding:10px 12px"><span style="font-size:22px">${wxIcon(wx)}</span><span class="grow s14"><b>${hm(wa)}–${hm(wb2)} ${wx.kind === 'snow' ? '눈' : '비'} 소식</b> · 확률 ${wx.pr}%${wx.mm ? ` · ${wx.mm}mm` : ''}</span></div><div class="s11 muted">${esc(wxPlace().name)} 예보 · 실내 운동으로 바꿀지 볼 때 참고해요</div></div>` : '';
+  x += l.length ? `<div class="sec"><div class="s12 muted">운동 · 했으면 체크</div>${l.map(n => { const k = `ex:${s}:${n}`; return `<button type="button" class="check mk ${isOn(k) ? 'on' : ''}" data-act="check" data-k="${esc(k)}"><span class="box">${isOn(k) ? '✓' : ''}</span><span class="t grow">${esc(n)}</span></button>`; }).join('')}</div>` : '';
   x += `<div class="sec"><div class="s12 muted">운동 계획 · 여러 개 고를 수 있어요</div><div class="chips">${exKinds().map(k => chip(l.includes(k), 'exPick', k, k, { id: s })).join('')}${chip(!l.length, 'exPick', '', '쉬는 날', { id: s })}</div>
   <div class="row">${B('exWeekly', same ? `✓ 매주 ${DOW[w]}요일 반복 중` : `매주 ${DOW[w]}요일에 똑같이`, { id: s, cls: same ? 'chip sm y' : 'chip sm line' })}</div>
   <div class="row"><input class="input grow" id="exNew" placeholder="운동 종류 추가 (예: 요가)"><button type="button" class="btn" data-act="exKindAdd" data-v="${s}">추가</button></div></div>`;
@@ -460,7 +495,7 @@ function themePanel(th, s) {
   return `<div class="card"><div class="between"><h2>${d.getMonth() + 1}월 ${d.getDate()}일 ${DOW[d.getDay()]}요일</h2><span class="s11 muted">각 탭과 연동</span></div>${hol ? `<div class="row"><span class="pill" style="color:var(--red);border-color:var(--red)">공휴일</span><span class="s14">${esc(hol)}</span></div>` : ''}${body}</div>`;
 }
 function themeLegend(th) {
-  const L = { meal: [['var(--yellow)', '만든 날 (굵은 글씨)'], ['var(--navon)', '회색 띠 = 샐러드'], ['', '촬 = 촬영함']], econ: [['var(--yellow)', '매매한 날'], ['', '완 = 기록 완료']], ex: [['var(--yellow)', '운동한 날 (굵은 글씨)']], ch: [['#E0A93E', '진행 막대'], ['var(--yellow)', '업로드 완료']], health: [['var(--red)', '빨간 숫자 = 기준 넘음'], ['', '위 혈압 · 아래 공복혈당']] }[th] || [];
+  const L = { meal: [['var(--yellow)', '만든 날 (굵은 글씨)'], ['var(--navon)', '회색 띠 = 샐러드'], ['', '촬 = 촬영함']], econ: [['var(--yellow)', '매매한 날'], ['', '완 = 기록 완료']], ex: [['var(--yellow)', '운동한 날 (굵은 글씨)'], ['', '☔ ❄️ = 운동 시간에 비·눈']], ch: [['#E0A93E', '진행 막대'], ['var(--yellow)', '업로드 완료']], health: [['var(--red)', '빨간 숫자 = 기준 넘음'], ['', '위 혈압 · 아래 공복혈당']] }[th] || [];
   return L.map(([c, t]) => `<span>${c ? `<i style="background:${c}"></i>` : ''}${t}</span>`).join('');
 }
 function allDots(s) {

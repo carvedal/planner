@@ -25,7 +25,7 @@ const TABS = {
 };
 const NUM = new Set(['y','m','d','ord','level','s','di','f','p','es','edi']);
 const BOOL = new Set(['lunar','adj','alert','made','shot','got','done','logged']);
-const VERSION = '0.3.5';
+const VERSION = '0.3.6';
 const LS = { data: 'planner.data', conn: 'planner.conn', queue: 'planner.queue', ui: 'planner.ui' };
 const SLOTS = ['아침', '점심', '저녁', '취침 전'];
 const COLORS = [['#FFDD9C', '노랑'], ['#F6D3CF', '분홍'], ['#DDEBC8', '연두'], ['#E2DAF2', '보라'], ['#D6E4F5', '하늘'], ['', '색 없음']];
@@ -465,9 +465,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   S = store.get(LS.data, null) || (typeof SEED !== 'undefined' ? SEED : blank());
   for (const t in TABS) if (!S[t]) S[t] = [];
   (S.events || []).forEach(e => { if (e.time && !/^\d{1,2}:\d{2}$/.test(e.time)) e.time = ''; });
-  persist(); render(); loadMap();
+  persist(); render(); loadMap(); loadWx();
   if (location.hash.slice(1) && NAV.some(n => n[0] === location.hash.slice(1))) { UI.view = location.hash.slice(1); render(); }
   if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
   if (conn()) { if (await pull()) { syncAlerts(); render(); } }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { flush(); loadMap(); render(); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { flush(); loadMap(); loadWx(); render(); } });
 })();
