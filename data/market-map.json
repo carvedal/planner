@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "week_start": "2026-12-14",
+  "week_end": "2026-12-18",
+  "generated_at": "2026-12-13T20:10:00+09:00",
+  "theme": "연준 인상 뒤 [AI 데이터센터 자금] 우려 · 오라클·[마이크론] 실적이 반도체 방향 시험대",
+  "holdings": [],
+  "events": [
+    {
+      "id": "2026-12-15-earn",
+      "date": "2026-12-15",
+      "time_kst": "07:00",
+      "title": "오라클 실적 (장 마감 후 발표, 콜 07:00)",
+      "kind": "earn",
+      "related": [],
+      "lines": [
+        "클라우드 매출·수주 [예상 위] (EPS 예상 $1.89) → AI 투자 계속 → 반도체 ↑",
+        "설비투자·[부채·현금흐름] 우려 커짐 → 데이터센터 자금 불안 재점화 → 반도체 ↓",
+        "숫자 좋아도 지출 부담 부각되면 [sell the news] → 화요일 밤 SOXL 흔들림"
+      ]
+    },
+    {
+      "id": "2026-12-15-check",
+      "date": "2026-12-15",
+      "time_kst": "22:30",
+      "title": "미국 11월 PPI (생산자물가)",
+      "kind": "check",
+      "related": [],
+      "lines": [
+        "근원 PPI 예상(+0.2%)보다 [높음] → 추가 인상 우려 → 반도체 ↓, 달러 ↑",
+        "예상 수준 또는 [낮음] (헤드라인 예상 -0.2%) → 인상 부담 완화 → 기술주 숨 돌림",
+        "다음 날 22:30 [소매판매](예상 0.0%)까지 이틀 연속 → 결과는 묶어서 판단"
+      ]
+    },
+    {
+      "id": "2026-12-18-earn",
+      "date": "2026-12-18",
+      "time_kst": "06:30",
+      "title": "마이크론 실적 (장 마감 후 발표, 콜 06:30)",
+      "kind": "earn",
+      "related": [],
+      "lines": [
+        "매출 예상($61.9B)·[가이던스] 위 → 메모리 사이클 확인 → 반도체·하이닉스·삼성 ↑",
+        "마진·수주 둔화 신호 → [메모리 정점] 우려 → 반도체 ↓, 국장 메모리주 ↓",
+        "지난주 금요일 이미 +6% 반등 → 기대 선반영이면 [sell the news] 가능"
+      ]
+    }
+  ],
+  "skip": [
+    {"date": "2026-12-15", "title": "엠파이어스테이트 제조업 지수", "note": "PPI와 같은 시각, 시장은 PPI만 봐요"},
+    {"date": "2026-12-17", "title": "주택착공·주간 실업수당", "note": "큰 서프라이즈 아니면 반도체 영향 작아요"},
+    {"date": "2026-12-19", "title": "미시간대 소비심리 확정치 (12/18 밤 00:00)", "note": "예비치 수정이라 보통 조용히 지나가요"}
+  ],
+  "mood": [
+    "지난주 S&P -3.2%, 나스닥 -2.5%로 거친 한 주 · 연준 0.25%p 인상(4.00~4.25%), 공포탐욕지수 29 [공포], VIX 26 안팎까지 올랐어요",
+    "12/17 ECB·영란은행, 12/18 일본은행 결정(셋 다 인상 예상) · 12/18 밤 [트리플 위칭]·지수 리밸런싱으로 마감 직전 거래량 급증 가능"
+  ],
+  "swing": [
+    "실적 발표 전날 밤은 [갭 위험] — 레버리지 ETF는 하루 2~3배로 움직이니 발표 전 보유 크기를 미리 정해 두기",
+    "AI 자금 우려처럼 [같은 주제]가 오라클→마이크론으로 이어지는 주라 한 이벤트 결과로 주 전체를 단정하지 않기"
+  ],
+  "sources": [
+    {"title": "Kiplinger: This Week's Economic Calendar (Dec 14-18)", "url": "https://www.kiplinger.com/investing/economy/this-weeks-economic-calendar"},
+    {"title": "FXEmpire: The Week Ahead – Oracle, Micron Earnings and Retail Sales", "url": "https://www.fxempire.com/forecasts/article/the-week-ahead-oracle-micron-earnings-and-retail-sales-test-stocks-1651899"},
+    {"title": "TradingKey: Week Ahead – PPI, Retail Sales, Micron, Oracle, Triple Witching", "url": "https://www.tradingkey.com/analysis/stocks/us-stocks/262346788-week-ahead-us-nov-ppi-micron-oracle-earnings-triple-witching-tradingkey"},
+    {"title": "MLQ: Week ahead – Oracle, Micron, US retail sales and three rate decisions", "url": "https://mlq.ai/news/week-ahead-oracle-micron-us-retail-sales-and-three-rate-decisions/"},
+    {"title": "Stock Market at Close, December 11, 2026", "url": "https://eurasiabusinessnews.com/2026/12/12/stock-market-at-close-december-11-2026-nasdaq-rebounds-1-1-but-wall-street-ends-a-rough-week/"},
+    {"title": "Benzinga: Fed Increases Interest Rates; Fear & Greed Index in Fear Zone", "url": "https://www.benzinga.com/markets/market-summary/26/12/64022870/sp-500-settles-mostly-flat-as-fed-increases-interest-rates-fear-greed-index-remains-in-fear-zone"},
+    {"title": "24/7 Wall St: VIX Today (Dec 11, 2026)", "url": "https://247wallst.com/investing/2026/12/11/vix-today-what-wall-streets-fear-gauge-is-telling-investors-this-morning/"}
+  ]
+}
