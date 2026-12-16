@@ -25,7 +25,7 @@ const TABS = {
 };
 const NUM = new Set(['y','m','d','ord','level','s','di','f','p','es','edi']);
 const BOOL = new Set(['lunar','adj','alert','made','shot','got','done','logged']);
-const VERSION = '0.4.0';
+const VERSION = '0.4.1';
 const LS = { data: 'planner.data', conn: 'planner.conn', queue: 'planner.queue', ui: 'planner.ui' };
 const SLOTS = ['아침', '점심', '저녁', '취침 전'];
 const COLORS = [['#FFDD9C', '노랑'], ['#F6D3CF', '분홍'], ['#DDEBC8', '연두'], ['#E2DAF2', '보라'], ['#D6E4F5', '하늘'], ['', '색 없음']];
@@ -277,7 +277,7 @@ function vCalendar() {
     if (ready) {
       evs.slice(0, 3).forEach((e, k) => { if (isBday(e)) { html += `<span class="ev" style="align-items:center"><img src="icons/bday-cat.png" alt="" style="width:22px;height:22px"><span class="tt">${esc(e.title)}</span></span>`; return; } html += `<span class="ev">${e.time ? `<span class="tm">${e.time}</span>` : ''}<span class="tt">${esc(e.title)}${k === 2 && evs.length > 3 ? ' +' + (evs.length - 3) : ''}</span></span>`; });
       if (th === 'all' && inM) html += allDots(s);
-    } else html += bdayMark(s, inM) + tc.html;
+    } else html += bdayMark(s, inM) + tc.html + (inM && evs.some(e => !isBday(e)) ? '<span class="dots"><i style="background:var(--ink)"></i></span>' : '');
     html += `</button>`;
   }
   html += `</div><div class="legend">${ready ? `<span><i style="background:var(--dark);border-radius:5px"></i>오늘</span>${th === 'all' ? allLegend() : '<span><i style="background:var(--yellow)"></i>색은 일정마다 골라요</span>'}<span style="color:var(--red)">빨간 날짜 = 공휴일</span>` : themeLegend(th)}</div></div>`;

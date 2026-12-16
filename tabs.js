@@ -539,11 +539,13 @@ function themeCell(th, s, inM) { return ({ meal: mealCell, econ: econCell, ex: e
 function themePanel(th, s) {
   const d = parse(s), hol = holidayOn(s);
   const body = ({ meal: mealPanel, econ: econPanel, ex: exPanel, ch: chPanel, health: healthPanel }[th] || (() => ''))(s);
-  return `<div class="card"><div class="between"><h2>${d.getMonth() + 1}월 ${d.getDate()}일 ${DOW[d.getDay()]}요일</h2><span class="s11 muted">각 탭과 연동</span></div>${hol ? `<div class="row"><span class="pill" style="color:var(--red);border-color:var(--red)">공휴일</span><span class="s14">${esc(hol)}</span></div>` : ''}${body}</div>`;
+  const evs = eventsOn(s).filter(e => !isBday(e));
+  const evLine = evs.length ? `<div class="row" style="flex-wrap:wrap;gap:6px"><span class="s12 muted">일정</span>${evs.map(e => `<button type="button" class="chip sm line" data-act="pickTheme" data-v="plan">${e.time ? esc(e.time) + ' ' : ''}${esc(e.title)}</button>`).join('')}</div>` : '';
+  return `<div class="card"><div class="between"><h2>${d.getMonth() + 1}월 ${d.getDate()}일 ${DOW[d.getDay()]}요일</h2><span class="s11 muted">각 탭과 연동</span></div>${evLine}${hol ? `<div class="row"><span class="pill" style="color:var(--red);border-color:var(--red)">공휴일</span><span class="s14">${esc(hol)}</span></div>` : ''}${body}</div>`;
 }
 function themeLegend(th) {
   const L = { meal: [['var(--yellow)', '만든 날 (굵은 글씨)'], ['var(--navon)', '회색 띠 = 샐러드'], ['', '촬 연하게 = 촬영용 · 진하게 = 찍음']], econ: [['var(--yellow)', '매매한 날'], ['', '완 = 기록 완료']], ex: [['var(--yellow)', '운동한 날 (굵은 글씨)'], ['', '☔ ❄️ = 운동 시간에 비·눈']], ch: [['', '📷 = 촬영날'], ['#E0A93E', '궁상 + 막대 = 업로드날'], ['var(--yellow)', '업로드 완료']], health: [['var(--red)', '빨간 숫자 = 기준 넘음'], ['', '위 혈압 · 아래 공복혈당']] }[th] || [];
-  return L.map(([c, t]) => `<span>${c ? `<i style="background:${c}"></i>` : ''}${t}</span>`).join('');
+  return L.map(([c, t]) => `<span>${c ? `<i style="background:${c}"></i>` : ''}${t}</span>`).join('') + `<span><i style="background:var(--ink);border-radius:5px"></i>일정 있는 날</span>`;
 }
 function allDots(s) {
   const c = [];
