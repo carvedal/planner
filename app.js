@@ -25,7 +25,7 @@ const TABS = {
 };
 const NUM = new Set(['y','m','d','ord','level','s','di','f','p','es','edi']);
 const BOOL = new Set(['lunar','adj','alert','made','shot','got','done','logged']);
-const VERSION = '0.3.6';
+const VERSION = '0.4.0';
 const LS = { data: 'planner.data', conn: 'planner.conn', queue: 'planner.queue', ui: 'planner.ui' };
 const SLOTS = ['아침', '점심', '저녁', '취침 전'];
 const COLORS = [['#FFDD9C', '노랑'], ['#F6D3CF', '분홍'], ['#DDEBC8', '연두'], ['#E2DAF2', '보라'], ['#D6E4F5', '하늘'], ['', '색 없음']];
@@ -457,7 +457,7 @@ document.addEventListener('click', async e => {
   if (keep) keep.forEach(([id, v]) => { const i = document.getElementById(id); if (i && i.type !== 'date' || i && v) i.value = v; });
 });
 // chip-only taps that should keep what was already typed in the open form
-const KEEP = new Set(['bNewG', 'wPct', 'wState', 'trMood', 'trSide', 'mSlot', 'chShot', 'ecKind', 'ecAlert', 'fRep', 'fLunar', 'fColor', 'fAlert']);
+const KEEP = new Set(['mShootNew', 'bNewG', 'wPct', 'wState', 'trMood', 'trSide', 'mSlot', 'chShot', 'ecKind', 'ecAlert', 'fRep', 'fLunar', 'fColor', 'fAlert']);
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { const b = e.target.parentElement && e.target.parentElement.querySelector('.btn'); if (b) b.click(); } });
 
 // ---------- start ----------
