@@ -227,8 +227,9 @@ function wxAtEx(s) {
   if (!(pr >= 50 || mm >= 0.3 || snow || rain)) return null;
   return { kind: snow ? 'snow' : 'rain', pr, mm: Math.round(mm * 10) / 10 };
 }
-const wxIcon = w => w.kind === 'snow' ? '❄️' : '☔';
-function wxBadge(s) { const w = wxAtEx(s); return w ? `<span style="font-size:13px;line-height:1">${wxIcon(w)}</span>` : ''; }
+const wxImg = (k, px) => `<img src="icons/wx-${k}.png" alt="${k === 'snow' ? '눈' : '비'}" style="width:${px}px;height:${px}px;vertical-align:middle">`;
+const wxIcon = (w, px = 20) => wxImg(w.kind === 'snow' ? 'snow' : 'rain', px);
+function wxBadge(s) { const w = wxAtEx(s); return w ? `<span style="display:block;line-height:1;margin:1px auto 0">${wxIcon(w, 22)}</span>` : ''; }
 
 function exCell(s, inM) {
   const wb = inM && s >= today() ? wxBadge(s) : '';
@@ -239,7 +240,7 @@ function exCell(s, inM) {
 function exPanel(s) {
   const l = exList(s), w = parse(s).getDay(), wk = exWeekly(), same = JSON.stringify(wk[w] || []) === JSON.stringify(l) && l.length;
   const wx = s >= today() ? wxAtEx(s) : null, [wa, wb2] = exWindow(), hm = v => `${pad(Math.floor(v))}:${pad(Math.round((v % 1) * 60))}`;
-  let x = wx ? `<div class="sec"><div class="row" style="background:var(--soft);border-radius:14px;padding:10px 12px"><span style="font-size:22px">${wxIcon(wx)}</span><span class="grow s14"><b>${hm(wa)}–${hm(wb2)} ${wx.kind === 'snow' ? '눈' : '비'} 소식</b> · 확률 ${wx.pr}%${wx.mm ? ` · ${wx.mm}mm` : ''}</span></div><div class="s11 muted">${esc(wxPlace().name)} 예보 · 실내 운동으로 바꿀지 볼 때 참고해요</div></div>` : '';
+  let x = wx ? `<div class="sec"><div class="row" style="background:var(--soft);border-radius:14px;padding:10px 12px">${wxIcon(wx, 30)}<span class="grow s14"><b>${hm(wa)}–${hm(wb2)} ${wx.kind === 'snow' ? '눈' : '비'} 소식</b> · 확률 ${wx.pr}%${wx.mm ? ` · ${wx.mm}mm` : ''}</span></div><div class="s11 muted">${esc(wxPlace().name)} 예보 · 실내 운동으로 바꿀지 볼 때 참고해요</div></div>` : '';
   x += l.length ? `<div class="sec"><div class="s12 muted">운동 · 했으면 체크</div>${l.map(n => { const k = `ex:${s}:${n}`; return `<button type="button" class="check mk ${isOn(k) ? 'on' : ''}" data-act="check" data-k="${esc(k)}"><span class="box">${isOn(k) ? '✓' : ''}</span><span class="t grow">${esc(n)}</span></button>`; }).join('')}</div>` : '';
   x += `<div class="sec"><div class="s12 muted">운동 계획 · 여러 개 고를 수 있어요</div><div class="chips">${exKinds().map(k => chip(l.includes(k), 'exPick', k, k, { id: s })).join('')}${chip(!l.length, 'exPick', '', '쉬는 날', { id: s })}</div>
   <div class="row">${B('exWeekly', same ? `✓ 매주 ${DOW[w]}요일 반복 중` : `매주 ${DOW[w]}요일에 똑같이`, { id: s, cls: same ? 'chip sm y' : 'chip sm line' })}</div>
@@ -544,7 +545,7 @@ function themePanel(th, s) {
   return `<div class="card"><div class="between"><h2>${d.getMonth() + 1}월 ${d.getDate()}일 ${DOW[d.getDay()]}요일</h2><span class="s11 muted">각 탭과 연동</span></div>${evLine}${hol ? `<div class="row"><span class="pill" style="color:var(--red);border-color:var(--red)">공휴일</span><span class="s14">${esc(hol)}</span></div>` : ''}${body}</div>`;
 }
 function themeLegend(th) {
-  const L = { meal: [['var(--yellow)', '만든 날 (굵은 글씨)'], ['', '🥗 = 서방 샐러드'], ['', '촬 연하게 = 촬영용 · 진하게 = 찍음']], econ: [['var(--yellow)', '매매한 날'], ['', '완 = 기록 완료']], ex: [['var(--yellow)', '운동한 날 (굵은 글씨)'], ['', '☔ ❄️ = 운동 시간에 비·눈']], ch: [['', '📷 = 촬영날'], ['#E0A93E', '궁상 + 막대 = 업로드날'], ['var(--yellow)', '업로드 완료']], health: [['var(--red)', '빨간 숫자 = 기준 넘음'], ['', '위 혈압 · 아래 공복혈당']] }[th] || [];
+  const L = { meal: [['var(--yellow)', '만든 날 (굵은 글씨)'], ['', '🥗 = 서방 샐러드'], ['', '촬 연하게 = 촬영용 · 진하게 = 찍음']], econ: [['var(--yellow)', '매매한 날'], ['', '완 = 기록 완료']], ex: [['var(--yellow)', '운동한 날 (굵은 글씨)'], ['', `${wxImg('rain', 14)}${wxImg('snow', 14)} = 운동 시간에 비·눈`]], ch: [['', '📷 = 촬영날'], ['#E0A93E', '궁상 + 막대 = 업로드날'], ['var(--yellow)', '업로드 완료']], health: [['var(--red)', '빨간 숫자 = 기준 넘음'], ['', '위 혈압 · 아래 공복혈당']] }[th] || [];
   return L.map(([c, t]) => `<span>${c ? `<i style="background:${c}"></i>` : ''}${t}</span>`).join('') + `<span><i style="background:var(--ink);border-radius:5px"></i>일정 있는 날</span>`;
 }
 function allDots(s) {
