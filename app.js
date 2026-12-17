@@ -25,7 +25,7 @@ const TABS = {
 };
 const NUM = new Set(['y','m','d','ord','level','s','di','f','p','es','edi']);
 const BOOL = new Set(['lunar','adj','alert','made','shot','got','done','logged']);
-const VERSION = '0.4.3';
+const VERSION = '0.4.4';
 const LS = { data: 'planner.data', conn: 'planner.conn', queue: 'planner.queue', ui: 'planner.ui' };
 const SLOTS = ['아침', '점심', '저녁', '취침 전'];
 const COLORS = [['#FFDD9C', '노랑'], ['#F6D3CF', '분홍'], ['#DDEBC8', '연두'], ['#E2DAF2', '보라'], ['#D6E4F5', '하늘'], ['', '색 없음']];

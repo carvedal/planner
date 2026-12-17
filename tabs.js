@@ -62,7 +62,7 @@ function mealAddForm(s) {
   <div class="chips">${chip(slot === '저녁', 'mSlot', '저녁', '메인 (저녁)')}${chip(slot === '밑반찬', 'mSlot', '밑반찬', '밑반찬')}${chip(slot === '간식', 'mSlot', '간식', '간식')}</div>
   <input class="input" id="mName" placeholder="메뉴 (예: 수육)" list="menuList"><datalist id="menuList">${S.recipes.map(r => `<option value="${esc(r.id)}">`).join('')}</datalist>
   <input class="input" id="mIngs" placeholder="재료 (쉼표로 · 비우면 지난번 재료)">
-  <div class="row">${B('mShootNew', '📷 촬영용', { cls: 'chip sm', style: UI.mShootNew ? 'background:var(--red);color:#fff;border-color:var(--red)' : 'background:transparent;border:1.5px solid var(--line2)' })}<span class="s12 muted">${UI.mShootNew ? '추가하면 채널 촬영 계획에도 들어가요' : '찍을 메뉴면 눌러요'}</span></div>
+  <div class="row">${B('mShootNew', `${CAM(16)} 촬영용`, { cls: 'chip sm', style: UI.mShootNew ? 'background:var(--red);color:#fff;border-color:var(--red)' : 'background:transparent;border:1.5px solid var(--line2)' })}<span class="s12 muted">${UI.mShootNew ? '추가하면 채널 촬영 계획에도 들어가요' : '찍을 메뉴면 눌러요'}</span></div>
   <div class="row"><button type="button" class="btn grow" data-act="mAdd" data-v="${s}">추가</button>${B('mAddClose', '닫기')}</div></div>`;
 }
 function saladRow(s) {
@@ -126,7 +126,7 @@ function vMeals() {
 function mealCell(s, inM) {
   if (!inM) return { bg: '', html: '' };
   const din = mealsOn(s, '저녁').concat(mealsOn(s, '간식')), sal = mealsOn(s, '아점')[0];
-  let html = din.slice(0, 3).map(m => `<span class="tt" style="position:relative;font-size:10px;line-height:1.25;word-break:keep-all;max-width:100%;font-weight:${m.made ? 700 : 400}">${esc(m.name)}${m.shot ? stampHtml('촬', 15) : mealPlan(m) ? stampHtml('촬', 15, 'opacity:.25;') : ''}</span>`).join('');
+  let html = din.slice(0, 3).map(m => `<span class="tt" style="position:relative;font-size:10px;line-height:1.25;word-break:keep-all;max-width:100%;font-weight:${m.made ? 700 : 400}">${esc(m.name)}${m.shot ? stampHtml('촬', 15) : mealPlan(m) ? CAM(15, 'display:block;margin:1px auto 0') : ''}</span>`).join('');
   html += mealsOn(s, '밑반찬').slice(0, 2).map(m => `<span class="tt" style="font-size:9px;line-height:1.2;color:var(--sub);font-weight:${m.made ? 700 : 400}">+${esc(m.name)}</span>`).join('');
   if (sal) html += `<span class="band" style="${sal.made ? 'font-weight:700;color:var(--ink)' : ''}">🥗${esc(sal.name)}</span>`;
   return { bg: din.some(m => m.made) || (sal && sal.made) ? 'var(--yellow)' : '', html };
@@ -456,6 +456,7 @@ const isShot = u => { const m = linkedMeal(u); return (u.steps || '')[1] === 'Y'
 const stepOn = (u, j) => (u.steps || '')[j] === 'Y' || (j === 1 && isShot(u)) || (j === 0 && (allBought(shootOf(u)) || isShot(u)));
 const stepCount = u => STEPS.filter((_, j) => stepOn(u, j)).length;
 const titleOf = u => u.title || (linkedMeal(u) || {}).name || mealsOn(shootOf(u), '저녁').map(m => m.name).join(' · ') || '제목 없음';
+const CAM = (px, extra = '') => `<img src="icons/cam.png" alt="촬영" style="width:${px}px;height:${px}px;vertical-align:middle;${extra}">`;
 const ICONIMG = h => `<img src="icons/gungsang.png" alt="궁상" style="height:${h}px;width:auto${cfg('다크모드', '') === 'Y' ? ';filter:invert(1)' : ''}">`;
 function stepBar(u, w = '100%', hgt = 5) { return `<span style="display:flex;gap:3px;width:${w}">${STEPS.map((_, j) => `<span style="flex:1;height:${hgt}px;border-radius:3px;background:${stepOn(u, j) ? '#E0A93E' : 'var(--line2)'}"></span>`).join('')}</span>`; }
 // 계획을 지워도 되는지 (진행이 없을 때만)
@@ -492,12 +493,12 @@ function vChannel() {
     h += `<div class="chips" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr))">${[['이번 주 업로드', `${wk.filter(u => stepCount(u) === 4).length} / ${wk.length}`], ['이번 달 완료', mo.length], ['아이디어', S.ideas.filter(i => !i.date).length]].map(([k, v]) => `<div class="card" style="padding:12px;border-radius:20px;gap:2px"><div class="s11 muted">${k}</div><div style="font-size:22px;font-weight:600">${v}</div></div>`).join('')}</div>`;
     const waitUp = up.filter(u => isShot(u) && stepCount(u) < 4), waitShot = up.filter(u => !isShot(u) && stepCount(u) < 4);
     h += `<div class="card"><div class="between"><h2>업로드 전</h2><span class="s11 muted">${waitUp.length}개</span></div>${waitUp.map(planCard).join('') || '<div class="s13 muted">밀린 편집이 없어요</div>'}</div>`;
-    h += `<div class="card"><div class="between"><h2>촬영 전</h2><span class="s11 muted">${waitShot.length}개</span></div>${waitShot.map(planCard).join('') || '<div class="s13 muted">식단에서 메뉴를 넣을 때 📷 촬영용을 누르면 여기 생겨요</div>'}</div>`;
+    h += `<div class="card"><div class="between"><h2>촬영 전</h2><span class="s11 muted">${waitShot.length}개</span></div>${waitShot.map(planCard).join('') || `<div class="s13 muted">식단에서 메뉴를 넣을 때 ${CAM(14)} 촬영용을 누르면 여기 생겨요</div>`}</div>`;
     h += `<div class="card"><h2>촬영 계획 추가 <span class="s12 muted" style="font-weight:400">식단 말고 따로 넣을 때</span></h2><div class="row"><span class="s13 muted2" style="width:52px">촬영날</span><input class="input" type="date" id="upShoot" value="${t}" style="width:150px" aria-label="촬영날"></div><div class="row"><span class="s13 muted2" style="width:52px">업로드</span><input class="input" type="date" id="upDate" style="width:150px" aria-label="업로드 날 (비워도 돼요)"><span class="s11 muted">비워 두면 나중에</span></div><div class="row"><input class="input grow" id="upTitle" placeholder="메뉴 (적으면 그날 식단에도 들어가요)"><button type="button" class="btn" data-act="upAdd">추가</button></div></div>`;
   } else if (tab === 'plan') {
     const list = up.filter(u => key(u) >= addDays(t, -7) || stepCount(u) < 4);
     const cur = list.find(u => u.id === UI.chVid) || list.find(u => key(u) >= t) || list[0];
-    if (!cur) return h + '<div class="card"><div class="s13 muted">먼저 촬영 계획을 넣어요 (식단의 📷 촬영용, 또는 이번 주 탭)</div></div>';
+    if (!cur) return h + `<div class="card"><div class="s13 muted">먼저 촬영 계획을 넣어요 (식단의 ${CAM(14)} 촬영용, 또는 이번 주 탭)</div></div>`;
     let cuts = []; try { cuts = JSON.parse(cur.cuts || '[]'); } catch (e) {}
     const shot = UI.chShot || '항공샷';
     h += `<div class="chips">${list.map(u => `<button type="button" class="chip sm ${u.id === cur.id ? 'y' : 'line'}" style="${u.id === cur.id ? 'font-weight:600' : ''}" data-act="chVid" data-v="${u.id}">${md(key(u))} ${esc(titleOf(u).slice(0, 8))}</button>`).join('')}</div>`;
@@ -520,14 +521,14 @@ function chCell(s, inM) {
   if (!inM) return { bg: '', html: '' };
   const sh = shootsOn(s).filter(u => u.date !== s), po = postsOn(s);
   let html = '';
-  if (sh.length) html += `<span style="font-size:13px;line-height:1">📷</span><span class="tt" style="font-size:10px;font-weight:700;line-height:1.2">촬영</span><span class="tt" style="font-size:9px;color:var(--sub);line-height:1.2">${esc(sh.map(titleOf).join(' · ').slice(0, 12))}</span>`;
+  if (sh.length) html += `${CAM(20, 'display:block;margin:1px auto 0')}<span class="tt" style="font-size:10px;font-weight:700;line-height:1.2">촬영</span><span class="tt" style="font-size:9px;color:var(--sub);line-height:1.2">${esc(sh.map(titleOf).join(' · ').slice(0, 12))}</span>`;
   if (po.length) html += ICONIMG(18) + (po.some(u => stepCount(u) < 4) ? stepBar(po.find(u => stepCount(u) < 4), '80%', 4) : '');
   return { bg: po.length && po.every(u => stepCount(u) === 4) ? 'var(--yellow)' : '', html };
 }
 function chPanel(s) {
   const list = S.uploads.filter(u => shootOf(u) === s || u.date === s);
   let x = list.map(u => {
-    const sh = shootOf(u), tag = sh === s && u.date === s ? '촬영·업로드날' : sh === s ? '📷 촬영날' : '업로드날';
+    const sh = shootOf(u), tag = sh === s && u.date === s ? '촬영·업로드날' : sh === s ? `${CAM(16)} 촬영날` : '업로드날';
     return `<div class="sec"><div class="between"><span class="s12 muted">${tag}${linkedMeal(u) ? ' · 식단에서 자동' : ''}</span>${B('upDel', '빼기', { id: u.id })}</div><div class="b" style="font-size:16px">${esc(titleOf(u))}</div>${STEPS.map((l, j) => `<button type="button" class="check mk ${stepOn(u, j) ? 'on' : ''}" data-act="upStep" data-id="${u.id}" data-v="${j}"><span class="box">${stepOn(u, j) ? '✓' : ''}</span><span class="t grow">${l}</span></button>`).join('')}${stepCount(u) < 4 ? `<div class="row"><span class="s13 muted2">업로드</span>${UI.upPick === u.id ? `<input class="input" type="date" id="upPickDate" value="${u.date || addDays(sh, 2)}" style="width:150px">${B('upDateSet', '넣기', { id: u.id, cls: 'btn' })}` : B('upPickOpen', u.date ? `${dayLabel(u.date)} · 바꾸기` : '업로드 날 정하기', { id: u.id, cls: `chip sm ${u.date ? 'line' : 'y'}` })}</div>` : ''}</div>`;
   }).join('');
   const buys = S.buys.filter(b => b.date === s);
@@ -545,7 +546,7 @@ function themePanel(th, s) {
   return `<div class="card"><div class="between"><h2>${d.getMonth() + 1}월 ${d.getDate()}일 ${DOW[d.getDay()]}요일</h2><span class="s11 muted">각 탭과 연동</span></div>${evLine}${hol ? `<div class="row"><span class="pill" style="color:var(--red);border-color:var(--red)">공휴일</span><span class="s14">${esc(hol)}</span></div>` : ''}${body}</div>`;
 }
 function themeLegend(th) {
-  const L = { meal: [['var(--yellow)', '만든 날 (굵은 글씨)'], ['', '🥗 = 서방 샐러드'], ['', '촬 연하게 = 촬영용 · 진하게 = 찍음']], econ: [['var(--yellow)', '매매한 날'], ['', '완 = 기록 완료']], ex: [['var(--yellow)', '운동한 날 (굵은 글씨)'], ['', `${wxImg('rain', 14)}${wxImg('snow', 14)} = 운동 시간에 비·눈`]], ch: [['', '📷 = 촬영날'], ['#E0A93E', '궁상 + 막대 = 업로드날'], ['var(--yellow)', '업로드 완료']], health: [['var(--red)', '빨간 숫자 = 기준 넘음'], ['', '위 혈압 · 아래 공복혈당']] }[th] || [];
+  const L = { meal: [['var(--yellow)', '만든 날 (굵은 글씨)'], ['', '🥗 = 서방 샐러드'], ['', `${CAM(14)} = 촬영용 · 촬 도장 = 찍음`]], econ: [['var(--yellow)', '매매한 날'], ['', '완 = 기록 완료']], ex: [['var(--yellow)', '운동한 날 (굵은 글씨)'], ['', `${wxImg('rain', 14)}${wxImg('snow', 14)} = 운동 시간에 비·눈`]], ch: [['', `${CAM(14)} = 촬영날`], ['#E0A93E', '궁상 + 막대 = 업로드날'], ['var(--yellow)', '업로드 완료']], health: [['var(--red)', '빨간 숫자 = 기준 넘음'], ['', '위 혈압 · 아래 공복혈당']] }[th] || [];
   return L.map(([c, t]) => `<span>${c ? `<i style="background:${c}"></i>` : ''}${t}</span>`).join('') + `<span><i style="background:var(--ink);border-radius:5px"></i>일정 있는 날</span>`;
 }
 function allDots(s) {
@@ -583,7 +584,7 @@ function todayExtra(s) {
   const din = mealsOn(s, '저녁'), sal = mealsOn(s, '아점')[0], u = S.uploads.find(v => v.date === s || shootOf(v) === s), ec = S.econ.filter(e => e.date === s), tr = tradesOn(s).filter(t => !t.logged);
   const bits = [];
   if (sal) bits.push(`샐러드 ${esc(sal.name)}`);
-  if (u) bits.push(shootOf(u) === s && !isShot(u) ? `📷 촬영 ${esc(titleOf(u))}` : `업로드 ${stepCount(u)}/4`); ec.forEach(e => bits.push(esc(e.title))); if (tr.length) bits.push(`<b>매매일지 기록 전 ${tr.length}건</b>`);
+  if (u) bits.push(shootOf(u) === s && !isShot(u) ? `${CAM(16)} 촬영 ${esc(titleOf(u))}` : `업로드 ${stepCount(u)}/4`); ec.forEach(e => bits.push(esc(e.title))); if (tr.length) bits.push(`<b>매매일지 기록 전 ${tr.length}건</b>`);
   if (bits.length) x = `<div class="sec"><div class="s12 muted">식단·채널·경제</div><div class="s14" style="line-height:1.6">${bits.join(' · ')}</div></div>` + x;
   return x;
 }
