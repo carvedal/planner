@@ -128,7 +128,7 @@ function mealCell(s, inM) {
   const din = mealsOn(s, '저녁').concat(mealsOn(s, '간식')), sal = mealsOn(s, '아점')[0];
   let html = din.slice(0, 3).map(m => `<span class="tt" style="position:relative;font-size:10px;line-height:1.25;word-break:keep-all;max-width:100%;font-weight:${m.made ? 700 : 400}">${esc(m.name)}${m.shot ? stampHtml('촬', 15) : mealPlan(m) ? CAM(15, 'display:block;margin:1px auto 0') : ''}</span>`).join('');
   html += mealsOn(s, '밑반찬').slice(0, 2).map(m => `<span class="tt" style="font-size:9px;line-height:1.2;color:var(--sub);font-weight:${m.made ? 700 : 400}">+${esc(m.name)}</span>`).join('');
-  if (sal) html += `<span class="band" style="${sal.made ? 'font-weight:700;color:var(--ink)' : ''}">🥗${esc(sal.name)}</span>`;
+  if (sal) html += `<span class="band" style="${sal.made ? 'font-weight:700;color:var(--ink)' : ''}">${SALAD(13)}${esc(sal.name)}</span>`;
   return { bg: din.some(m => m.made) || (sal && sal.made) ? 'var(--yellow)' : '', html };
 }
 function mealPanel(s) {
@@ -456,6 +456,7 @@ const isShot = u => { const m = linkedMeal(u); return (u.steps || '')[1] === 'Y'
 const stepOn = (u, j) => (u.steps || '')[j] === 'Y' || (j === 1 && isShot(u)) || (j === 0 && (allBought(shootOf(u)) || isShot(u)));
 const stepCount = u => STEPS.filter((_, j) => stepOn(u, j)).length;
 const titleOf = u => u.title || (linkedMeal(u) || {}).name || mealsOn(shootOf(u), '저녁').map(m => m.name).join(' · ') || '제목 없음';
+const SALAD = px => `<img src="icons/salad.png" alt="샐러드" style="width:${px}px;height:${px}px;vertical-align:-2px;margin-right:1px">`;
 const CAM = (px, extra = '') => `<img src="icons/cam.png" alt="촬영" style="width:${px}px;height:${px}px;vertical-align:middle;${extra}">`;
 const ICONIMG = h => `<img src="icons/gungsang.png" alt="궁상" style="height:${h}px;width:auto${cfg('다크모드', '') === 'Y' ? ';filter:invert(1)' : ''}">`;
 function stepBar(u, w = '100%', hgt = 5) { return `<span style="display:flex;gap:3px;width:${w}">${STEPS.map((_, j) => `<span style="flex:1;height:${hgt}px;border-radius:3px;background:${stepOn(u, j) ? '#E0A93E' : 'var(--line2)'}"></span>`).join('')}</span>`; }
@@ -546,7 +547,7 @@ function themePanel(th, s) {
   return `<div class="card"><div class="between"><h2>${d.getMonth() + 1}월 ${d.getDate()}일 ${DOW[d.getDay()]}요일</h2><span class="s11 muted">각 탭과 연동</span></div>${evLine}${hol ? `<div class="row"><span class="pill" style="color:var(--red);border-color:var(--red)">공휴일</span><span class="s14">${esc(hol)}</span></div>` : ''}${body}</div>`;
 }
 function themeLegend(th) {
-  const L = { meal: [['var(--yellow)', '만든 날 (굵은 글씨)'], ['', '🥗 = 서방 샐러드'], ['', `${CAM(14)} = 촬영용 · 촬 도장 = 찍음`]], econ: [['var(--yellow)', '매매한 날'], ['', '완 = 기록 완료']], ex: [['var(--yellow)', '운동한 날 (굵은 글씨)'], ['', `${wxImg('rain', 14)}${wxImg('snow', 14)} = 운동 시간에 비·눈`]], ch: [['', `${CAM(14)} = 촬영날`], ['#E0A93E', '궁상 + 막대 = 업로드날'], ['var(--yellow)', '업로드 완료']], health: [['var(--red)', '빨간 숫자 = 기준 넘음'], ['', '위 혈압 · 아래 공복혈당']] }[th] || [];
+  const L = { meal: [['var(--yellow)', '만든 날 (굵은 글씨)'], ['', `${SALAD(14)} = 서방 샐러드`], ['', `${CAM(14)} = 촬영용 · 촬 도장 = 찍음`]], econ: [['var(--yellow)', '매매한 날'], ['', '완 = 기록 완료']], ex: [['var(--yellow)', '운동한 날 (굵은 글씨)'], ['', `${wxImg('rain', 14)}${wxImg('snow', 14)} = 운동 시간에 비·눈`]], ch: [['', `${CAM(14)} = 촬영날`], ['#E0A93E', '궁상 + 막대 = 업로드날'], ['var(--yellow)', '업로드 완료']], health: [['var(--red)', '빨간 숫자 = 기준 넘음'], ['', '위 혈압 · 아래 공복혈당']] }[th] || [];
   return L.map(([c, t]) => `<span>${c ? `<i style="background:${c}"></i>` : ''}${t}</span>`).join('') + `<span><i style="background:var(--ink);border-radius:5px"></i>일정 있는 날</span>`;
 }
 function allDots(s) {
