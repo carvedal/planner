@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "week_start": "2026-12-21",
+  "week_end": "2026-12-25",
+  "generated_at": "2026-12-20T19:53:00+09:00",
+  "theme": "[내년 금리 인상] 걱정 속 3일 반등 · 수요일 밤 [PCE 물가]가 이번 주 큰 숙제, 후반은 [크리스마스 단축장·휴장]",
+  "holdings": [
+    "FAS"
+  ],
+  "events": [
+    {
+      "id": "2026-12-23-cpi",
+      "date": "2026-12-23",
+      "time_kst": "22:30",
+      "title": "미국 11월 PCE 물가 + 3분기 GDP 확정치 (내구재·실업수당 동시)",
+      "kind": "cpi",
+      "related": [
+        "FAS"
+      ],
+      "lines": [
+        "근원 PCE 예상(+0.2%)보다 [높음] → 내년 금리 인상 걱정 ↑ → 반도체·레버리지 ↓, 달러 ↑",
+        "예상과 [같거나 낮음] → 인상 걱정 완화 → 반등 이어갈 여지 · 이미 반영돼 [sell the news]도 가능",
+        "GDP·내구재·실업수당까지 [22:30 한꺼번에] → 금리에 민감한 금융주(FAS) 변동 큼"
+      ]
+    },
+    {
+      "id": "2026-12-21-check",
+      "date": "2026-12-21",
+      "time_kst": "23:30",
+      "title": "나스닥100·S&P500 분기 리밸런싱 반영 첫 개장",
+      "kind": "check",
+      "related": [],
+      "lines": [
+        "월요일 개장 전 [종목 교체] 반영 → 앤트로픽 등 편입, 코어위브 등 제외",
+        "편입 기대는 [이미 주가에 반영] → 편입 당일 되돌림 나올 수 있음",
+        "지수 전체 영향은 [작음] → 해당 종목 거래량만 출렁, 크게 신경 쓸 필요 X"
+      ]
+    },
+    {
+      "id": "2026-12-24-etc",
+      "date": "2026-12-24",
+      "time_kst": "23:30",
+      "title": "미국 크리스마스이브 단축장 (새벽 03:00 마감) → 25일 미국·한국 휴장",
+      "kind": "etc",
+      "related": [
+        "FAS"
+      ],
+      "lines": [
+        "목요일 밤 미국장 [새벽 3시 조기 마감] → 금요일 휴장 → 다음 거래일은 월요일",
+        "거래 [얇음] → 작은 뉴스에도 출렁 · 3배 레버리지는 더 크게",
+        "보유한 채 [긴 주말] 넘김 → 휴장 중 나온 뉴스는 월요일 [갭]으로 반영"
+      ]
+    }
+  ],
+  "skip": [
+    {
+      "date": "2026-12-21",
+      "title": "미국 시카고연은 활동지수",
+      "note": "시장 반응 거의 없는 지표"
+    },
+    {
+      "date": "2026-12-23",
+      "title": "미국 12월 소비자신뢰지수 (00:00)",
+      "note": "PCE 하루 전 분위기 참고용, 크게 움직이진 않음"
+    },
+    {
+      "date": "2026-12-22",
+      "title": "페이첵스·KB홈 실적",
+      "note": "반도체·금융 보유와 거리 먼 실적"
+    },
+    {
+      "date": "2026-12-24",
+      "title": "미국 11월 신규주택판매",
+      "note": "PCE와 같은 밤이라 묻히는 지표"
+    }
+  ],
+  "mood": [
+    "지난주 S&P500 +3.3%, 나스닥 +5.5% · 반도체지수는 11월 저점 대비 +21% 반등, 마이크론은 호실적에도 −6% (고점 논란·수출규제 경고)",
+    "VIX 17.4 (11월 초 이후 최저) vs CNN 공포탐욕 40 '공포' · 코스피 5,150선, 외국인 11거래일 연속 순매도"
+  ],
+  "swing": [
+    "이번 주 실거래일은 사실상 월~수 + 목요일 단축장 · 수요일 22:30 PCE를 [들고 넘길지] 미리 정해 두기",
+    "FAS는 금융주 3배 레버리지 → 금리 지표에 크게 흔들리고 연휴 3일 공백도 있음 · 처음 세운 손절·목표 기준이 아직 유효한지 연휴 전 한 번 점검"
+  ],
+  "sources": [
+    {
+      "title": "TradingKey: The Week Ahead – PCE·GDP, 나스닥100 리밸런싱, 단축장",
+      "url": "https://www.tradingkey.com/analysis/stocks/us-stocks/262355375-week-ahead-nov-pce-nasdaq-100-reconstitution-christmas-early-closes-tradingkey"
+    },
+    {
+      "title": "Trading Economics: Week Ahead - Dec 21st",
+      "url": "https://tradingeconomics.com/articles/12182026183700.htm"
+    },
+    {
+      "title": "Finance Calendar: US Initial Jobless Claims (12/23 발표)",
+      "url": "https://www.financecalendar.com/event/us-initial-jobless-claims-december-24-2026/"
+    },
+    {
+      "title": "Reuters via WHBL: Equities climb in broad rally but Micron warning weighs on semis (12/18)",
+      "url": "https://whbl.com/2026/12/18/equities-climb-in-broad-rally-but-micron-warning-weighs-on-semis/"
+    },
+    {
+      "title": "Seoul Economic Daily: Chip Index 21% rebound (12/19)",
+      "url": "https://en.sedaily.com/world/2026/12/19/china-smuggling-loophole-lifts-chip-index-21-percent"
+    },
+    {
+      "title": "World Monitor: CNN Fear & Greed Index",
+      "url": "https://www.worldmonitor.app/tools/fear-and-greed-index/"
+    },
+    {
+      "title": "MTN 마감시황: 코스피 약보합, 외국인 11거래일째 매도 (12/18)",
+      "url": "https://news.mtn.co.kr/article/2026121816012076604"
+    }
+  ]
+}
