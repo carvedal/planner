@@ -1,115 +1,132 @@
 {
   "version": 1,
-  "week_start": "2026-12-21",
-  "week_end": "2026-12-25",
-  "generated_at": "2026-12-20T19:53:00+09:00",
-  "theme": "[내년 금리 인상] 걱정 속 3일 반등 · 수요일 밤 [PCE 물가]가 이번 주 큰 숙제, 후반은 [크리스마스 단축장·휴장]",
+  "week_start": "2026-12-28",
+  "week_end": "2027-01-01",
+  "generated_at": "2026-12-27T20:10:00+09:00",
+  "theme": "[반도체 수출통제법] 서명·중국 맞대응 걱정 vs 수요일 새벽 [연준 의사록] 추가 인상 신호 · 연말 [얇은 장]에 한·미 휴장 겹침",
   "holdings": [
     "FAS"
   ],
   "events": [
     {
-      "id": "2026-12-23-cpi",
-      "date": "2026-12-23",
-      "time_kst": "22:30",
-      "title": "미국 11월 PCE 물가 + 3분기 GDP 확정치 (내구재·실업수당 동시)",
-      "kind": "cpi",
+      "id": "2026-12-31-fomc",
+      "date": "2026-12-31",
+      "time_kst": "04:00",
+      "title": "미국 12월 FOMC 의사록 공개 (12/8~9 회의, 금리 인상분)",
+      "kind": "fomc",
       "related": [
         "FAS"
       ],
       "lines": [
-        "근원 PCE 예상(+0.2%)보다 [높음] → 내년 금리 인상 걱정 ↑ → 반도체·레버리지 ↓, 달러 ↑",
-        "예상과 [같거나 낮음] → 인상 걱정 완화 → 반등 이어갈 여지 · 이미 반영돼 [sell the news]도 가능",
-        "GDP·내구재·실업수당까지 [22:30 한꺼번에] → 금리에 민감한 금융주(FAS) 변동 큼"
+        "추가 인상 지지 위원 [많음]·50bp 얘기까지 → 1월 인상 확신 ↑ → 금리 ↑ → 레버리지 ↓, 달러 ↑",
+        "시장은 이미 1월 인상 [약 85%] 반영 → 예상 수준이면 [sell the news]·무반응도 가능",
+        "10년물 [5%대] + 국채 입찰 약 1,830억 달러 → 금리 민감한 금융주(FAS) 흔들림 큼"
       ]
     },
     {
-      "id": "2026-12-21-check",
-      "date": "2026-12-21",
+      "id": "2026-12-28-check",
+      "date": "2026-12-28",
       "time_kst": "23:30",
-      "title": "나스닥100·S&P500 분기 리밸런싱 반영 첫 개장",
+      "title": "반도체 수출통제법 서명 여부 (시한 1/1) · 중국 맞대응 — 월요일 밤 첫 개장",
       "kind": "check",
       "related": [],
       "lines": [
-        "월요일 개장 전 [종목 교체] 반영 → 앤트로픽 등 편입, 코어위브 등 제외",
-        "편입 기대는 [이미 주가에 반영] → 편입 당일 되돌림 나올 수 있음",
-        "지수 전체 영향은 [작음] → 해당 종목 거래량만 출렁, 크게 신경 쓸 필요 X"
+        "트럼프 [서명] 확정 + 중국 [희토류 제한] 등 보복 → 반도체·장비주 ↓ 더 이어질 수 있음",
+        "지난주 반도체 ETF [−4.7%]로 이미 반영 → 서명만으로는 [추가 하락 제한]될 수도",
+        "미·중 관세 휴전은 [2027년 7월까지 연장] → 지수 전체보다 반도체만 따로 흔들리는 구도"
       ]
     },
     {
-      "id": "2026-12-24-etc",
-      "date": "2026-12-24",
-      "time_kst": "23:30",
-      "title": "미국 크리스마스이브 단축장 (새벽 03:00 마감) → 25일 미국·한국 휴장",
+      "id": "2026-12-31-etc",
+      "date": "2026-12-31",
+      "time_kst": "22:30",
+      "title": "연말 마지막 미국장 (실업수당 22:30) → 1/1 한·미 휴장 · 국장은 12/30 폐장",
       "kind": "etc",
       "related": [
         "FAS"
       ],
       "lines": [
-        "목요일 밤 미국장 [새벽 3시 조기 마감] → 금요일 휴장 → 다음 거래일은 월요일",
-        "거래 [얇음] → 작은 뉴스에도 출렁 · 3배 레버리지는 더 크게",
-        "보유한 채 [긴 주말] 넘김 → 휴장 중 나온 뉴스는 월요일 [갭]으로 반영"
+        "국장은 [12/30 폐장]·12/31 휴장 → 새해 첫 거래 1/4 [오전 10시]",
+        "미국 마지막 날 거래 [얇음] → 실업수당 등 작은 숫자에도 출렁 · 3배 레버리지는 더 크게",
+        "보유한 채 [새해 연휴] 넘김 → 휴장 중 나온 뉴스(수출통제·한국 12월 수출)는 [갭]으로 반영"
       ]
     }
   ],
   "skip": [
     {
-      "date": "2026-12-21",
-      "title": "미국 시카고연은 활동지수",
+      "date": "2026-12-28",
+      "title": "미국 11월 상품무역수지 (22:30)",
       "note": "시장 반응 거의 없는 지표"
     },
     {
-      "date": "2026-12-23",
-      "title": "미국 12월 소비자신뢰지수 (00:00)",
-      "note": "PCE 하루 전 분위기 참고용, 크게 움직이진 않음"
+      "date": "2026-12-29",
+      "title": "미국 10월 케이스-쉴러 주택가격 (23:00)",
+      "note": "두 달 전 숫자라 영향 작음"
     },
     {
-      "date": "2026-12-22",
-      "title": "페이첵스·KB홈 실적",
-      "note": "반도체·금융 보유와 거리 먼 실적"
+      "date": "2026-12-30",
+      "title": "미국 12월 시카고 PMI (23:45)",
+      "note": "의사록 직전 분위기 참고용"
     },
     {
-      "date": "2026-12-24",
-      "title": "미국 11월 신규주택판매",
-      "note": "PCE와 같은 밤이라 묻히는 지표"
+      "date": "2026-12-31",
+      "title": "중국 12월 공식 PMI",
+      "note": "국장 휴장일이라 바로 반영 안 됨, 참고만"
+    },
+    {
+      "date": "2026-12-28",
+      "title": "국내 대주주 양도세 기준일",
+      "note": "대주주 요건 해당자만 관련, 연말 개인 매물 정도"
     }
   ],
   "mood": [
-    "지난주 S&P500 +3.3%, 나스닥 +5.5% · 반도체지수는 11월 저점 대비 +21% 반등, 마이크론은 호실적에도 −6% (고점 논란·수출규제 경고)",
-    "VIX 17.4 (11월 초 이후 최저) vs CNN 공포탐욕 40 '공포' · 코스피 5,150선, 외국인 11거래일 연속 순매도"
+    "지난주(단축 4일) S&P500 +1.8%(7,430), 다우 +2.0%, 나스닥 +1.2% · 반도체 ETF는 수출통제법 여파로 −4.7%, 장비주 약세 · 10년물 5.04%, 연준 12/9 인상 후 2027년 2번 더 인상 반영",
+    "VIX 14.8 (9월 이후 최저) · CNN 공포탐욕 54 '중립' · 코스피 5,246(12/24) 이틀 상승, 외국인 순매도 지속, 원·달러 1,335원"
   ],
   "swing": [
-    "이번 주 실거래일은 사실상 월~수 + 목요일 단축장 · 수요일 22:30 PCE를 [들고 넘길지] 미리 정해 두기",
-    "FAS는 금융주 3배 레버리지 → 금리 지표에 크게 흔들리고 연휴 3일 공백도 있음 · 처음 세운 손절·목표 기준이 아직 유효한지 연휴 전 한 번 점검"
+    "실거래일은 월~목 4일, 수요일 새벽 의사록 → 목요일 마지막 장 → 연휴 · 의사록과 새해 연휴를 [들고 넘길지] 미리 정해 두기",
+    "FAS는 금융주 3배 레버리지 → 10년물 5%대 금리·의사록에 크게 흔들림 · 처음 세운 손절·목표 기준이 아직 유효한지 연휴 전 한 번 점검 (미국주식 올해 양도세 반영은 현지 12/29 거래분까지라는 보도, 증권사 마감 시간 확인)"
   ],
   "sources": [
     {
-      "title": "TradingKey: The Week Ahead – PCE·GDP, 나스닥100 리밸런싱, 단축장",
-      "url": "https://www.tradingkey.com/analysis/stocks/us-stocks/262355375-week-ahead-nov-pce-nasdaq-100-reconstitution-christmas-early-closes-tradingkey"
+      "title": "Market Sunrise (12/26): S&P 500 gains 1.8% in Christmas week even as chip stocks slide 4.7%",
+      "url": "https://buttondown.com/marketsunrise/archive/market-sunrise-saturday-december-26-sp-500-gains/"
     },
     {
-      "title": "Trading Economics: Week Ahead - Dec 21st",
-      "url": "https://tradingeconomics.com/articles/12182026183700.htm"
+      "title": "QUE.com: Wall Street Carries a Second Weekly Gain Into the Chip-Bill Fight",
+      "url": "https://que.com/boxing-day-quiet-monday-test-wall-street-carries-a-second-weekly-gain-into-the-chip-bill-fight/"
     },
     {
-      "title": "Finance Calendar: US Initial Jobless Claims (12/23 발표)",
-      "url": "https://www.financecalendar.com/event/us-initial-jobless-claims-december-24-2026/"
+      "title": "Newsquawk: Primer – FOMC Minutes due Wednesday December 30th 14:00EST",
+      "url": "https://www.newsquawk.com/headlines/primer-fomc-minutes-due-wednesday-december-30th-at-1900gmt1400est"
     },
     {
-      "title": "Reuters via WHBL: Equities climb in broad rally but Micron warning weighs on semis (12/18)",
-      "url": "https://whbl.com/2026/12/18/equities-climb-in-broad-rally-but-micron-warning-weighs-on-semis/"
+      "title": "eOption: Weekly Event Calendar 12/27/2026–12/31/2026",
+      "url": "https://www.eoption.com/weekly-event-calendar-12-27-2026-12-31-2026/"
     },
     {
-      "title": "Seoul Economic Daily: Chip Index 21% rebound (12/19)",
-      "url": "https://en.sedaily.com/world/2026/12/19/china-smuggling-loophole-lifts-chip-index-21-percent"
+      "title": "Rio Times: Key Market Events for the Week of December 28",
+      "url": "https://www.riotimesonline.com/key-market-events-for-the-week-of-december-28-january-1-2027"
     },
     {
-      "title": "World Monitor: CNN Fear & Greed Index",
-      "url": "https://www.worldmonitor.app/tools/fear-and-greed-index/"
+      "title": "SBS Biz: [다음주 경제일정] 굿바이 2026·반갑다 2027",
+      "url": "https://biz.sbs.co.kr/amp/article/20000354848"
     },
     {
-      "title": "MTN 마감시황: 코스피 약보합, 외국인 11거래일째 매도 (12/18)",
-      "url": "https://news.mtn.co.kr/article/2026121816012076604"
+      "title": "MTN: 올해 증시 30일 폐장…새해 첫 거래는 1월 4일 오전 10시",
+      "url": "https://news.mtn.co.kr/article/2026121710063167746"
+    },
+    {
+      "title": "세계일보: 코스피 5246.43 상승 마감, 외국인 팔자 (12/24)",
+      "url": "https://www.segyebiz.com/newsView/20261224512434"
+    },
+    {
+      "title": "aktiencheck: Fear and Greed Index (12/25)",
+      "url": "https://aktiencheck.de/en/artikel/angst-und-gier-index-heute-25-12-2026"
+    },
+    {
+      "title": "뉴시스: 해외주식 양도세 250만원 뺀 확정수익에 22% 과세 (12/24)",
+      "url": "https://www.newsis.com/view/NISX20261224_0003923690"
     }
   ]
 }
